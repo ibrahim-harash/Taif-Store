@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طيف — كل ما تحتاجه في مكان واحد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --gold: #d4a338;
+      --gold-light: #f0c96b;
+      --gold-dark: #9e7319;
+      --bg: #0f0d0a;
+      --surface: #191510;
+      --surface-2: #241e16;
+      --cream: #f7efe0;
+      --text: #fbf6ec;
+      --muted: #b8ad99;
+      --border: rgba(212, 163, 56, 0.22);
+      --danger: #e05252;
+      --success: #2ea043;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg: #fbf6ec;
+      --surface: #ffffff;
+      --surface-2: #f4ead7;
+      --cream: #f7efe0;
+      --text: #18140e;
+      --muted: #665c4b;
+      --border: rgba(158, 115, 25, 0.25);
+      --shadow: 0 10px 24px rgba(24, 20, 14, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    /* Splash Screen (<= 1.8s) */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at top, #241c10 0%, #0d0b08 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      box-shadow: 0 0 32px rgba(212, 163, 56, 0.35);
+    }
+
+    .splash-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: var(--cream);
+      display: block;
+    }
+
+    .splash-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      letter-spacing: 0.5px;
+    }
+
+    .splash-sub {
+      font-size: 0.98rem;
+      color: #e8dec8;
+      max-width: 340px;
+    }
+
+    .loader-bar {
+      width: 190px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+      animation: loadBar 1.55s ease forwards;
+    }
+
+    @keyframes loadBar {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background: var(--cream);
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .brand-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: 'Cairo', sans-serif;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #161108;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-2);
+    }
+
+    .btn-danger {
+      background: rgba(224, 82, 82, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(224, 82, 82, 0.35);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 16px 60px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .payment-strip {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(212, 163, 56, 0.14);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    [data-theme="light"] .payment-strip {
+      color: #7d5809;
+    }
+
+    /* Search & Categories */
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--gold);
+    }
+
+    .categories-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .cat-pill {
+      white-space: nowrap;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cat-pill.active,
+    .cat-pill:hover {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #161108;
+      border-color: transparent;
+    }
+
+    /* Products Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+    }
+
+    .product-img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+
+    .product-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .product-cat {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(212, 163, 56, 0.12);
+      padding: 2px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+
+    .product-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .product-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .product-price {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: auto;
+    }
+
+    .product-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 0 14px 14px;
+    }
+
+    /* Smart AI Advisor Section */
+    .ai-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .ai-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .ai-header h2 {
+      font-size: 1.2rem;
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .ai-chat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      max-width: 88%;
+      white-space: pre-line;
+    }
+
+    .msg-bot {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+    }
+
+    .msg-user {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #161108;
+      font-weight: 700;
+      align-self: flex-end;
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .quick-chip {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.8rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--gold);
+    }
+
+    .ai-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-top h3 {
+      font-size: 1.15rem;
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+    }
+
+    .option-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .opt-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opt-btn.selected {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #161108;
+      border-color: transparent;
+    }
+
+    .mandatory-alert {
+      background: rgba(212, 163, 56, 0.14);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 0.86rem;
+    }
+
+    .mandatory-alert strong {
+      color: var(--gold);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .shamcash-box {
+      background: var(--bg);
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .shamcash-code {
+      font-family: monospace;
+      font-size: 0.82rem;
+      word-break: break-all;
+      background: var(--surface-2);
+      padding: 8px;
+      border-radius: 8px;
+      margin: 8px 0;
+      color: var(--gold-light);
+    }
+
+    [data-theme="light"] .shamcash-code {
+      color: #6d4c05;
+    }
+
+    #qrcodeWrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px auto 4px;
+      padding: 8px;
+      background: #ffffff;
+      border-radius: 10px;
+      width: fit-content;
+    }
+
+    .admin-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="splash-logo-wrap">
+      <img src="tayf.jpg" alt="شعار متجر طيف" onerror="this.style.display='none'">
+    </div>
+    <div class="splash-title">طيف</div>
+    <p class="splash-sub">أهلاً بك في متجر طيف — كل ما تحتاجه في مكان واحد</p>
+    <div class="loader-bar">
+      <div class="loader-fill"></div>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <img src="tayf.jpg" alt="طيف" class="brand-logo" onerror="this.style.display='none'">
+        <div>
+          <span class="brand-name">طيف</span>
+          <span class="brand-tag">كل ما تحتاجه في مكان واحد</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <button class="btn btn-outline" id="themeToggle" title="تبديل الوضع">🌓</button>
+        <button class="btn btn-gold" id="openAdminBtn">لوحة الأدمن</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>متجر طيف الإلكتروني</h1>
+        <p>تصفّح المنتجات بسهولة، استشر المساعد الذكي، وأرسل طلبك مباشرة.</p>
+        <div class="payment-strip">
+          <span>⚠️ تنبيه مهم: الدفع قبل الاستلام حصراً عبر شام كاش</span>
+        </div>
+      </div>
+      <a href="#aiAdvisorSection" class="btn btn-outline">💬 المساعد الذكي</a>
+    </section>
+
+    <!-- Search & 6 Required Categories -->
+    <section class="controls-bar">
+      <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن منتج، لون، مقاس، أو وصف..." />
+      <div class="categories-list" id="categoriesBar"></div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="products-grid" id="productsGrid"></section>
+
+    <!-- Smart AI Advisor & Chat -->
+    <section class="ai-section" id="aiAdvisorSection">
+      <div class="ai-header">
+        <div>
+          <h2>✨ مساعد طيف الذكي</h2>
+          <p style="font-size: 0.85rem; color: var(--muted);">يشرح لك المنتجات، يرشّح الأنسب لميزانيتك ومواصفاتك، ويجيب عن أسئلتك.</p>
+        </div>
+      </div>
+
+      <div class="quick-prompts">
+        <button class="quick-chip" data-prompt="رشح لي منتجات ضمن ميزانية معينة">💰 ترشيح حسب الميزانية</button>
+        <button class="quick-chip" data-prompt="كيف الدفع وطريقة شام كاش؟">💳 طريقة الدفع وشام كاش</button>
+        <button class="quick-chip" data-prompt="ما هي الأقسام المتوفرة في المتجر؟">📦 الأقسام المتوفرة</button>
+        <button class="quick-chip" data-prompt="كيف أختار اللون والمقاس المناسب؟">🎨 اختيار اللون والمقاس</button>
+      </div>
+
+      <div class="ai-chat-box" id="aiChatBox">
+        <div class="msg msg-bot">
+          أهلاً بك في مساعد <strong>طيف</strong> الذكي! اسألني عن أي منتج في المتجر لشرح مواصفاته، أو اكتب لي ميزانيتك، القسم، اللون، أو المقاس الذي تبحث عنه لكي أرشّح لك الأنسب فوراً.
+        </div>
+      </div>
+
+      <div class="ai-input-row">
+        <input type="text" id="aiInput" class="form-control" placeholder="اكتب سؤالك أو ميزانيتك أو المواصفات التي تريدها..." />
+        <button class="btn btn-gold" id="aiSendBtn">إرسال</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Product Details & Order Modal -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="modalProductTitle">تفاصيل المنتج</h3>
+        <button class="close-btn" id="closeOrderModal">✕</button>
+      </div>
+
+      <div id="modalProductBody"></div>
+    </div>
+  </div>
+
+  <!-- Admin Login & Dashboard Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>إدارة متجر طيف</h3>
+        <button class="close-btn" id="closeAdminModal">✕</button>
+      </div>
+
+      <!-- Login View -->
+      <div id="adminLoginView">
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="adminEmail" class="form-control" placeholder="admin10@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>كلمة السر</label>
+          <input type="password" id="adminPassword" class="form-control" placeholder="••••••••••" />
+        </div>
+        <p id="adminAuthError" style="color: var(--danger); font-size: 0.84rem; margin-bottom: 10px;"></p>
+        <button class="btn btn-gold" style="width: 100%;" id="adminLoginBtn">تسجيل الدخول</button>
+      </div>
+
+      <!-- Dashboard View -->
+      <div id="adminDashboardView" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-size: 0.85rem; color: var(--gold); font-weight: 700;">مرحباً بالأدمن</span>
+          <button class="btn btn-danger" id="adminLogoutBtn">تسجيل الخروج</button>
+        </div>
+
+        <form id="addProductForm">
+          <div class="form-group">
+            <label>اسم المنتج *</label>
+            <input type="text" id="pName" class="form-control" required placeholder="مثال: هودي قطني أو مكيف محمول" />
+          </div>
+
+          <div class="form-group">
+            <label>القسم *</label>
+            <select id="pCategory" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <label>السعر *</label>
+            <input type="number" id="pPrice" class="form-control" required min="0" step="any" placeholder="مثال: 150000" />
+          </div>
+
+          <div class="form-group">
+            <label>رابط الصورة أو رفع صورة من الجهاز *</label>
+            <input type="text" id="pImageUrl" class="form-control" placeholder="https://... أو اختر ملف صورة بالأسفل" style="margin-bottom: 8px;" />
+            <input type="file" id="pImageFile" class="form-control" accept="image/*" />
+          </div>
+
+          <div class="form-group">
+            <label>الألوان المتوفرة (افصل بينها بفاصلة) *</label>
+            <input type="text" id="pColors" class="form-control" required placeholder="أسود، أبيض، ذهبي" />
+          </div>
+
+          <div class="form-group">
+            <label>المقاسات (اختياري — للألبسة والأحذية أو غيرها، افصل بفاصلة)</label>
+            <input type="text" id="pSizes" class="form-control" placeholder="S, M, L, XL أو 41, 42, 43" />
+          </div>
+
+          <div class="form-group">
+            <label>شرح ومواصفات المنتج *</label>
+            <textarea id="pDesc" class="form-control" rows="3" required placeholder="اكتب وصفاً واضحاً يشرح مواصفات المنتج واستخداماته..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-gold" style="width: 100%; margin-bottom: 20px;">+ نشر المنتج في المتجر</button>
+        </form>
+
+        <h4 style="margin-bottom: 10px; color: var(--gold);">المنتجات الحالية</h4>
+        <div id="adminProductsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    // Firebase Configuration (tayf-bb948)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDQxu_0ROqNPtnQ23dXKewXqB5Cc11khbI",
+      authDomain: "tayf-bb948.firebaseapp.com",
+      projectId: "tayf-bb948",
+      storageBucket: "tayf-bb948.firebasestorage.app",
+      messagingSenderId: "906187996981",
+      appId: "1:906187996981:web:ddbb249e1feb66a809567c",
+      measurementId: "G-VT73ZPZDKG"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Store Constants
+    const CATEGORIES = [
+      "الكل",
+      "كهربائيات",
+      "البسة",
+      "المطبخ وادواته",
+      "تكييف",
+      "اكسسوارات موبايل",
+      "أحذية"
+    ];
+
+    const SHAMCASH_CODE = "6434febaecd2869358499e4e4a45cd57";
+    const SHAMCASH_NAME = "شادي عبد الحميد الشحنة";
+    // ضع رقم الواتساب هنا عند توفره بصيغة دولية بدون أصفار بادئة أو رموز، مثال: "963900000000"
+    const WHATSAPP_NUMBER = "";
+
+    // Sample starter products (displayed if Firestore collection is empty)
+    const STARTER_PRODUCTS = [
+      {
+        id: "sample-1",
+        name: "مروحة تبريد ومكيف مكتبي صامت",
+        category: "تكييف",
+        price: 185000,
+        image: "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=600&q=80",
+        colors: ["أبيض", "أسود"],
+        sizes: [],
+        description: "توزيع هواء هادئ ومناسب للغرف والمكاتب مع استهلاك اقتصادي للطاقة وسهولة في التحكم بدرجة التدفق."
+      },
+      {
+        id: "sample-2",
+        name: "طقم أواني طبخ غير لاصق",
+        category: "المطبخ وادواته",
+        price: 240000,
+        image: "https://images.unsplash.com/photo-1584990347449-a2d4ff59b2a7?w=600&q=80",
+        colors: ["أسود", "ذهبي"],
+        sizes: [],
+        description: "تصميم عملي يوزع الحرارة بالتساوي وسهل التنظيف، مثالي للاستخدام اليومي في المطبخ."
+      },
+      {
+        id: "sample-3",
+        name: "حذاء رياضي يومي مريح",
+        category: "أحذية",
+        price: 165000,
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
+        colors: ["أسود", "أبيض", "رمادي"],
+        sizes: ["41", "42", "43", "44"],
+        description: "نعل مرن ومبطن لراحة القدم أثناء المشي الطويل والاستخدام اليومي المتواصل."
+      },
+      {
+        id: "sample-4",
+        name: "شاحن سريع وسماعة لاسلكية",
+        category: "اكسسوارات موبايل",
+        price: 95000,
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
+        colors: ["أسود", "أبيض"],
+        sizes: [],
+        description: "أداء ثابت وصوت واضح مع توافق عملي للهواتف الذكية اليومية."
+      }
+    ];
+
+    let allProducts = [...STARTER_PRODUCTS];
+    let selectedCategory = "الكل";
+    let searchQuery = "";
+
+    // Splash hide within ~1.6s (strictly <= 2s)
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        const splash = document.getElementById("splash");
+        if (splash) splash.classList.add("hide");
+      }, 1600);
+    });
+
+    // Theme Toggle
+    const themeToggle = document.getElementById("themeToggle");
+    const savedTheme = localStorage.getItem("tayf_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+
+    themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("tayf_theme", next);
+    });
+
+    // Render Categories
+    const categoriesBar = document.getElementById("categoriesBar");
+    const pCategorySelect = document.getElementById("pCategory");
+
+    function renderCategories() {
+      categoriesBar.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = `cat-pill ${selectedCategory === cat ? "active" : ""}`;
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          selectedCategory = cat;
+          renderCategories();
+          renderProducts();
+        });
+        categoriesBar.appendChild(btn);
+      });
+
+      pCategorySelect.innerHTML = "";
+      CATEGORIES.filter(c => c !== "الكل").forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        pCategorySelect.appendChild(opt);
+      });
+    }
+
+    // Search Input
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderProducts();
+    });
+
+    // Render Products
+    const productsGrid = document.getElementById("productsGrid");
+
+    function renderProducts() {
+      const filtered = allProducts.filter(p => {
+        const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
+        const haystack = `${p.name} ${p.category} ${p.description} ${(p.colors || []).join(" ")} ${(p.sizes || []).join(" ")}`.toLowerCase();
+        const matchSearch = !searchQuery || haystack.includes(searchQuery);
+        return matchCat && matchSearch;
+      });
+
+      if (!filtered.length) {
+        productsGrid.innerHTML = `<div class="empty-state">لا توجد منتجات مطابقة للبحث أو القسم المحدد حالياً.</div>`;
+        return;
+      }
+
+      productsGrid.innerHTML = "";
+      filtered.forEach(product => {
+        const card = document.createElement("article");
+        card.className = "product-card";
+        const colorsText = (product.colors || []).join("، ") || "حسب المتوفر";
+        const sizesText = (product.sizes && product.sizes.length) ? ` | المقاسات: ${product.sizes.join("، ")}` : "";
+
+        card.innerHTML = `
+          <div>
+            <img src="${product.image}" alt="${product.name}" class="product-img" onerror="this.src='tayf.jpg'">
+            <div class="product-body">
+              <span class="product-cat">${product.category}</span>
+              <h3 class="product-title">${product.name}</h3>
+              <p class="product-desc">${product.description}</p>
+              <div class="product-meta">الألوان: ${colorsText}${sizesText}</div>
+              <div class="product-price">${Number(product.price).toLocaleString()}</div>
+            </div>
+          </div>
+          <div class="product-actions">
+            <button class="btn btn-gold" data-order-id="${product.id}">اطلب الآن</button>
+            <button class="btn btn-outline" data-explain-id="${product.id}" title="شرح المنتج بالمساعد الذكي">✨ شرح</button>
+          </div>
+        `;
+
+        card.querySelector(`[data-order-id="${product.id}"]`).addEventListener("click", () => openOrderModal(product));
+        card.querySelector(`[data-explain-id="${product.id}"]`).addEventListener("click", () => {
+          explainProductWithAI(product);
+          document.getElementById("aiAdvisorSection").scrollIntoView({ behavior: "smooth" });
+        });
+
+        productsGrid.appendChild(card);
+      });
+    }
+
+    // Order Modal Logic
+    const orderModal = document.getElementById("orderModal");
+    const modalProductTitle = document.getElementById("modalProductTitle");
+    const modalProductBody = document.getElementById("modalProductBody");
+
+    document.getElementById("closeOrderModal").addEventListener("click", () => orderModal.classList.remove("open"));
+    orderModal.addEventListener("click", (e) => {
+      if (e.target === orderModal) orderModal.classList.remove("open");
+    });
+
+    function openOrderModal(product) {
+      modalProductTitle.textContent = product.name;
+      const colors = product.colors && product.colors.length ? product.colors : ["افتراضي"];
+      const sizes = product.sizes || [];
+      let chosenColor = "";
+      let chosenSize = sizes.length === 1 ? sizes[0] : "";
+
+      modalProductBody.innerHTML = `
+        <img src="${product.image}" alt="${product.name}" style="width:100%; height:180px; object-fit:cover; border-radius:12px; margin-bottom:10px;" onerror="this.src='tayf.jpg'">
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">${product.description}</p>
+        <div style="font-weight:800; color:var(--gold); font-size:1.05rem; margin-bottom:12px;">السعر: ${Number(product.price).toLocaleString()}</div>
+
+        <div class="form-group">
+          <label>اختر اللون المطلوب (إجباري) *</label>
+          <div class="option-chips" id="orderColorChips">
+            ${colors.map(c => `<button type="button" class="opt-btn" data-val="${c}">${c}</button>`).join("")}
+          </div>
+        </div>
+
+        ${sizes.length ? `
+          <div class="form-group">
+            <label>اختر المقاس المطلوب *</label>
+            <div class="option-chips" id="orderSizeChips">
+              ${sizes.map(s => `<button type="button" class="opt-btn ${chosenSize === s ? "selected" : ""}" data-val="${s}">${s}</button>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="form-group">
+          <label>الاسم الكامل *</label>
+          <input type="text" id="custName" class="form-control" placeholder="اكتب اسمك" />
+        </div>
+
+        <div class="form-group">
+          <label>رقم الهاتف / العنوان *</label>
+          <input type="text" id="custInfo" class="form-control" placeholder="رقم التواصل والمنطقة / العنوان" />
+        </div>
+
+        <div class="mandatory-alert">
+          <strong>⚠️ ملاحظة هامة: الدفع قبل الاستلام حصراً</strong>
+          <span>يتم تحويل المبلغ عبر تطبيق شام كاش قبل تأكيد وتسليم الطلب.</span>
+          <div class="shamcash-box">
+            <div style="font-size:0.82rem; font-weight:700;">المستلم: ${SHAMCASH_NAME}</div>
+            <div class="shamcash-code" id="shamcashText">${SHAMCASH_CODE}</div>
+            <button type="button" class="btn btn-outline" id="copyShamcashBtn" style="padding:5px 10px; font-size:0.8rem;">نسخ رمز شام كاش</button>
+            <div id="qrcodeWrap"></div>
+          </div>
+        </div>
+
+        <p id="orderError" style="color:var(--danger); font-size:0.84rem; margin-bottom:8px;"></p>
+        <button type="button" class="btn btn-gold" style="width:100%;" id="confirmOrderBtn">تأكيد وإرسال الطلب عبر واتساب</button>
+      `;
+
+      // Generate clean QR code for ShamCash code only
+      new QRCode(document.getElementById("qrcodeWrap"), {
+        text: SHAMCASH_CODE,
+        width: 118,
+        height: 118
+      });
+
+      document.getElementById("copyShamcashBtn").addEventListener("click", () => {
+        navigator.clipboard?.writeText(SHAMCASH_CODE);
+        const btn = document.getElementById("copyShamcashBtn");
+        btn.textContent = "تم النسخ ✓";
+        setTimeout(() => btn.textContent = "نسخ رمز شام كاش", 1800);
+      });
+
+      document.querySelectorAll("#orderColorChips .opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#orderColorChips .opt-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          chosenColor = btn.dataset.val;
+        });
+      });
+
+      document.querySelectorAll("#orderSizeChips .opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#orderSizeChips .opt-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          chosenSize = btn.dataset.val;
+        });
+      });
+
+      document.getElementById("confirmOrderBtn").addEventListener("click", () => {
+        const name = document.getElementById("custName").value.trim();
+        const info = document.getElementById("custInfo").value.trim();
+        const errEl = document.getElementById("orderError");
+
+        if (!chosenColor) {
+          errEl.textContent = "يرجى اختيار اللون المطلوب أولاً.";
+          return;
+        }
+        if (sizes.length && !chosenSize) {
+          errEl.textContent = "يرجى اختيار المقاس المطلوب أولاً.";
+          return;
+        }
+        if (!name || !info) {
+          errEl.textContent = "يرجى إدخال الاسم ورقم التواصل / العنوان.";
+          return;
+        }
+
+        errEl.textContent = "";
+        const msg =
+`مرحباً متجر طيف، أود طلب منتج:
+• المنتج: ${product.name}
+• القسم: ${product.category}
+• السعر: ${Number(product.price).toLocaleString()}
+• اللون: ${chosenColor}${chosenSize ? `\n• المقاس: ${chosenSize}` : ""}
+• الاسم: ${name}
+• التواصل والعنوان: ${info}
+• تنبيه: الدفع قبل الاستلام حصراً عبر شام كاش (${SHAMCASH_NAME})`;
+
+        if (WHATSAPP_NUMBER) {
+          const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+          window.open(url, "_blank");
+        } else {
+          navigator.clipboard?.writeText(msg);
+          alert("تم تجهيز تفاصيل الطلب ونسخها للحافظة. أضف رقم الواتساب في الكود (WHATSAPP_NUMBER) لتفعيل الفتح التلقائي.");
+        }
+      });
+
+      orderModal.classList.add("open");
+    }
+
+    // Smart AI Advisor & Chat
+    const aiChatBox = document.getElementById("aiChatBox");
+    const aiInput = document.getElementById("aiInput");
+
+    function appendChatMsg(text, sender = "bot") {
+      const div = document.createElement("div");
+      div.className = `msg msg-${sender}`;
+      div.textContent = text;
+      aiChatBox.appendChild(div);
+      aiChatBox.scrollTop = aiChatBox.scrollHeight;
+    }
+
+    function explainProductWithAI(product) {
+      appendChatMsg(`اشرح لي عن: ${product.name}`, "user");
+      const colors = (product.colors || []).join("، ") || "غير محدد";
+      const sizes = (product.sizes && product.sizes.length) ? product.sizes.join("، ") : "لا يحتاج مقاساً";
+      const reply =
+`شرح المنتج «${product.name}» (${product.category}):
+• المواصفات: ${product.description}
+• السعر: ${Number(product.price).toLocaleString()}
+• الألوان المتوفرة: ${colors}
+• المقاسات: ${sizes}
+• ملاحظة الدفع: الدفع قبل الاستلام حصراً عبر شام كاش باسم ${SHAMCASH_NAME}.`;
+      setTimeout(() => appendChatMsg(reply, "bot"), 250);
+    }
+
+    function generateSmartReply(userText) {
+      const q = userText.toLowerCase();
+
+      if (q.includes("شام كاش") || q.includes("دفع") || q.includes("استلام") || q.includes("تحويل")) {
+        return `الدفع في متجر طيف يتم قبل الاستلام حصراً عبر شام كاش.\n• اسم المستلم: ${SHAMCASH_NAME}\n• رمز الحساب: ${SHAMCASH_CODE}\nبعد التحويل يمكنك إرسال تفاصيل طلبك واللون/المقاس المطلوب.`;
+      }
+
+      if (q.includes("أقسام") || q.includes("الأقسام") || q.includes("اقسام")) {
+        return `الأقسام المتوفرة في متجر طيف هي:\n1. كهربائيات\n2. البسة\n3. المطبخ وادواته\n4. تكييف\n5. اكسسوارات موبايل\n6. أحذية`;
+      }
+
+      if (q.includes("مقاس") || q.includes("لون") || q.includes("الوان")) {
+        return `عند الضغط على "اطلب الآن" لأي منتج، ستظهر لك الألوان المتوفرة لاختيار اللون المطلوب، وإذا كان المنتج من الألبسة أو الأحذية أو له مقاسات ستظهر خانة المقاس أيضاً قبل إرسال الطلب.`;
+      }
+
+      // Budget extraction (e.g. 200000 or 200k)
+      const numMatch = q.replace(/,/g, "").match(/(\d+)\s*(k|الف|ألف)?/);
+      let budget = null;
+      if (numMatch) {
+        budget = Number(numMatch[1]);
+        if (numMatch[2]) budget *= 1000;
+      }
+
+      const matched = allProducts.filter(p => {
+        const text = `${p.name} ${p.category} ${p.description} ${(p.colors || []).join(" ")}`.toLowerCase();
+        const wordMatch = q.split(/\s+/).some(w => w.length > 2 && text.includes(w));
+        const budgetMatch = budget ? Number(p.price) <= budget : false;
+        return wordMatch || budgetMatch;
+      });
+
+      if (matched.length) {
+        const list = matched.slice(0, 4).map(p =>
+          `• ${p.name} (${p.category}) — السعر: ${Number(p.price).toLocaleString()} | الألوان: ${(p.colors || []).join("، ")}`
+        ).join("\n");
+        return `بناءً على طلبك، هذه أفضل الخيارات المتوفرة حالياً في متجر طيف:\n${list}\n\nاكتب اسم أي منتج من القائمة لأشرح لك تفاصيله أكثر.`;
+      }
+
+      const fallbackList = allProducts.slice(0, 3).map(p =>
+        `• ${p.name} — ${Number(p.price).toLocaleString()}`
+      ).join("\n");
+
+      return `يمكنني مساعدتك في اختيار المنتج المناسب، شرح المواصفات، أو معرفة طريقة الدفع.\nإليك بعض المنتجات المتوفرة حالياً:\n${fallbackList}\n\nجرّب كتابة القسم أو الميزانية أو اسم الغرض الذي تبحث عنه.`;
+    }
+
+    function handleAISubmit() {
+      const val = aiInput.value.trim();
+      if (!val) return;
+      appendChatMsg(val, "user");
+      aiInput.value = "";
+      setTimeout(() => appendChatMsg(generateSmartReply(val), "bot"), 250);
+    }
+
+    document.getElementById("aiSendBtn").addEventListener("click", handleAISubmit);
+    aiInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleAISubmit();
+    });
+
+    document.querySelectorAll(".quick-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const prompt = chip.dataset.prompt;
+        appendChatMsg(prompt, "user");
+        setTimeout(() => appendChatMsg(generateSmartReply(prompt), "bot"), 250);
+      });
+    });
+
+    // Admin Modal & Firebase Auth + Firestore
+    const adminModal = document.getElementById("adminModal");
+    const adminLoginView = document.getElementById("adminLoginView");
+    const adminDashboardView = document.getElementById("adminDashboardView");
+    const adminAuthError = document.getElementById("adminAuthError");
+
+    document.getElementById("openAdminBtn").addEventListener("click", () => adminModal.classList.add("open"));
+    document.getElementById("closeAdminModal").addEventListener("click", () => adminModal.classList.remove("open"));
+    adminModal.addEventListener("click", (e) => {
+      if (e.target === adminModal) adminModal.classList.remove("open");
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        adminLoginView.style.display = "none";
+        adminDashboardView.style.display = "block";
+        renderAdminProductsList();
+      } else {
+        adminLoginView.style.display = "block";
+        adminDashboardView.style.display = "none";
+      }
+    });
+
+    document.getElementById("adminLoginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPassword").value;
+      adminAuthError.textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        adminAuthError.textContent = "بيانات الدخول غير صحيحة أو الحساب غير مفعّل في Firebase.";
+      }
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("addProductForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("pName").value.trim();
+      const category = document.getElementById("pCategory").value;
+      const price = Number(document.getElementById("pPrice").value);
+      const urlInput = document.getElementById("pImageUrl").value.trim();
+      const fileInput = document.getElementById("pImageFile").files[0];
+      const colors = document.getElementById("pColors").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+      const sizes = document.getElementById("pSizes").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+      const description = document.getElementById("pDesc").value.trim();
+
+      let image = urlInput || "tayf.jpg";
+      if (fileInput) {
+        image = await readFileAsDataURL(fileInput);
+      }
+
+      try {
+        await addDoc(collection(db, "products"), {
+          name,
+          category,
+          price,
+          image,
+          colors,
+          sizes,
+          description,
+          createdAt: Date.now()
+        });
+        e.target.reset();
+        alert("تمت إضافة المنتج بنجاح.");
+      } catch (err) {
+        alert("تعذر حفظ المنتج في قاعدة البيانات. تحقق من قواعد Firestore.");
+      }
+    });
+
+    function renderAdminProductsList() {
+      const listEl = document.getElementById("adminProductsList");
+      listEl.innerHTML = "";
+      allProducts.forEach(p => {
+        const item = document.createElement("div");
+        item.className = "admin-list-item";
+        item.innerHTML = `
+          <div>
+            <strong>${p.name}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">${p.category} — ${Number(p.price).toLocaleString()}</div>
+          </div>
+        `;
+        if (!String(p.id).startsWith("sample-")) {
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-danger";
+          delBtn.textContent = "حذف";
+          delBtn.addEventListener("click", async () => {
+            try {
+              await deleteDoc(doc(db, "products", p.id));
+            } catch (err) {
+              alert("تعذر حذف المنتج.");
+            }
+          });
+          item.appendChild(delBtn);
+        }
+        listEl.appendChild(item);
+      });
+    }
+
+    // Real-time Firestore listener for products
+    const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+      const dbProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      allProducts = dbProducts.length ? dbProducts : [...STARTER_PRODUCTS];
+      renderProducts();
+      if (auth.currentUser) {
+        renderAdminProductsList();
+      }
+    }, () => {
+      renderProducts();
+    });
+
+    // Initial render
+    renderCategories();
+    renderProducts();
+  </script>
+</body>
+</html>
