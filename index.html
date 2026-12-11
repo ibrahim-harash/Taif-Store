@@ -762,7 +762,7 @@
       background: var(--bg);
       border: 1px dashed var(--gold);
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
       margin-top: 10px;
       text-align: center;
     }
@@ -782,14 +782,22 @@
       color: #6d4c05;
     }
 
-    #qrcodeWrap {
+    .qr-frame {
       display: flex;
       justify-content: center;
-      margin: 10px auto 4px;
-      padding: 8px;
+      margin: 10px auto 8px;
+      padding: 10px;
       background: #ffffff;
-      border-radius: 10px;
+      border-radius: 12px;
       width: fit-content;
+    }
+
+    .qr-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 6px;
     }
 
     .admin-list-item {
@@ -917,7 +925,11 @@
         <strong style="color:var(--gold); font-size:0.95rem;" id="homeShamcashHeader">بيانات التحويل المعتمدة — شام كاش ($)</strong>
         <div style="font-size:0.84rem; margin-top:4px;">المستلم: <strong>شادي عبد الحميد الشحنة</strong></div>
         <div class="shamcash-code">6434febaecd2869358499e4e4a45cd57</div>
-        <button type="button" class="btn btn-outline" id="homeCopyShamcashBtn" style="padding:5px 12px; font-size:0.82rem;">نسخ رمز شام كاش</button>
+        <div id="homeQrWrap" class="qr-frame"></div>
+        <div class="qr-actions">
+          <button type="button" class="btn btn-outline" id="homeCopyShamcashBtn" style="padding:6px 12px; font-size:0.82rem;">نسخ رمز شام كاش</button>
+          <button type="button" class="btn btn-gold" id="homeDownloadQrBtn" style="padding:6px 12px; font-size:0.82rem;">⬇️ تنزيل صورة QR</button>
+        </div>
       </div>
     </section>
 
@@ -1236,6 +1248,40 @@
       return String(str).replace(/[٠-٩۰-۹]/g, ch => arabicMap[ch] || persianMap[ch] || ch);
     }
 
+    // QR Code Render & Download Helper
+    function renderQrInto(containerEl, size = 136) {
+      containerEl.innerHTML = "";
+      new QRCode(containerEl, {
+        text: SHAMCASH_CODE,
+        width: size,
+        height: size
+      });
+    }
+
+    function downloadQrImage(containerEl, filename = "tayf-shamcash-qr.png") {
+      const canvas = containerEl.querySelector("canvas");
+      const img = containerEl.querySelector("img");
+      let dataUrl = "";
+
+      if (canvas && typeof canvas.toDataURL === "function") {
+        dataUrl = canvas.toDataURL("image/png");
+      } else if (img && img.src) {
+        dataUrl = img.src;
+      }
+
+      if (!dataUrl) {
+        alert("تعذر تجهيز صورة QR حالياً.");
+        return;
+      }
+
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
     // Navigation View Switcher
     function switchView(viewId) {
       document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
@@ -1259,10 +1305,17 @@
 
     // Splash hide within ~1.5s
     window.addEventListener("DOMContentLoaded", () => {
+      const homeQrWrap = document.getElementById("homeQrWrap");
+      if (homeQrWrap) renderQrInto(homeQrWrap, 136);
+
       setTimeout(() => {
         const splash = document.getElementById("splash");
         if (splash) splash.classList.add("hide");
       }, 1500);
+    });
+
+    document.getElementById("homeDownloadQrBtn").addEventListener("click", () => {
+      downloadQrImage(document.getElementById("homeQrWrap"), "tayf-shamcash-qr.png");
     });
 
     // Apply Language
@@ -1525,8 +1578,11 @@
           <div class="shamcash-box">
             <div style="font-size:0.82rem; font-weight:700;">المستلم: ${SHAMCASH_NAME}</div>
             <div class="shamcash-code">${SHAMCASH_CODE}</div>
-            <button type="button" class="btn btn-outline" id="copyShamcashBtn" style="padding:5px 10px; font-size:0.8rem;">نسخ رمز شام كاش</button>
-            <div id="qrcodeWrap"></div>
+            <div id="orderQrWrap" class="qr-frame"></div>
+            <div class="qr-actions">
+              <button type="button" class="btn btn-outline" id="copyShamcashBtn" style="padding:5px 10px; font-size:0.8rem;">نسخ رمز شام كاش</button>
+              <button type="button" class="btn btn-gold" id="orderDownloadQrBtn" style="padding:5px 10px; font-size:0.8rem;">⬇️ تنزيل صورة QR</button>
+            </div>
           </div>
         </div>
 
@@ -1534,10 +1590,11 @@
         <button type="button" class="btn btn-gold" style="width:100%;" id="confirmOrderBtn">تأكيد وإرسال الطلب عبر واتساب</button>
       `;
 
-      new QRCode(document.getElementById("qrcodeWrap"), {
-        text: SHAMCASH_CODE,
-        width: 118,
-        height: 118
+      const orderQrWrap = document.getElementById("orderQrWrap");
+      renderQrInto(orderQrWrap, 128);
+
+      document.getElementById("orderDownloadQrBtn").addEventListener("click", () => {
+        downloadQrImage(orderQrWrap, "tayf-shamcash-qr.png");
       });
 
       document.getElementById("copyShamcashBtn").addEventListener("click", () => {
@@ -1671,8 +1728,8 @@
         return `المركز الرئيسي لمتجر طيف يقع في المملكة العربية السعودية 🇸🇦، ويتم تجهيز وتنسيق جميع الطلبات منه مباشرةً.`;
       }
 
-      if (q.includes("شام كاش") || q.includes("shamcash") || q.includes("دفع") || q.includes("payment") || q.includes("استلام")) {
-        return `الدفع قبل الاستلام حصراً بالدولار ($) عبر شام كاش.\n• المستلم: ${SHAMCASH_NAME}\n• الرمز: ${SHAMCASH_CODE}`;
+      if (q.includes("شام كاش") || q.includes("shamcash") || q.includes("دفع") || q.includes("payment") || q.includes("استلام") || q.includes("qr")) {
+        return `الدفع قبل الاستلام حصراً بالدولار ($) عبر شام كاش.\n• المستلم: ${SHAMCASH_NAME}\n• الرمز: ${SHAMCASH_CODE}\nيمكنك أيضاً تنزيل صورة الـ QR مباشرة من الصفحة الرئيسية أو نافذة الطلب.`;
       }
 
       if (q.includes("أقسام") || q.includes("اقسام") || q.includes("categories") || q.includes("قسم")) {
@@ -1775,7 +1832,7 @@
       try {
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        adminAuthError.textContent = "بيانات الدخول غير صحيحة أو الحساب غير مفعّل في Firebase.";
+        adminAuthError.textContent = "في غلط بالبيانات";
       }
     });
 
