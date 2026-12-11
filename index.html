@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>طيف — كل ما تحتاجه في مكان واحد</title>
+  <title>طيف — Tayf Store</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -21,7 +21,6 @@
       --muted: #b8ad99;
       --border: rgba(212, 163, 56, 0.22);
       --danger: #e05252;
-      --success: #2ea043;
       --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
@@ -51,7 +50,7 @@
       overflow-x: hidden;
     }
 
-    /* Splash Screen (<= 1.8s) */
+    /* Splash Screen (<= 1.6s) */
     #splash {
       position: fixed;
       inset: 0;
@@ -95,7 +94,6 @@
       font-size: 2rem;
       font-weight: 800;
       color: var(--gold-light);
-      letter-spacing: 0.5px;
     }
 
     .splash-sub {
@@ -118,7 +116,7 @@
       width: 0%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
-      animation: loadBar 1.55s ease forwards;
+      animation: loadBar 1.5s ease forwards;
     }
 
     @keyframes loadBar {
@@ -187,8 +185,8 @@
       font-family: 'Cairo', sans-serif;
       border: none;
       border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.88rem;
+      padding: 8px 13px;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -196,6 +194,7 @@
       justify-content: center;
       gap: 6px;
       transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+      text-decoration: none;
     }
 
     .btn:active {
@@ -398,7 +397,7 @@
     }
 
     .product-price {
-      font-size: 1.08rem;
+      font-size: 1.1rem;
       font-weight: 800;
       color: var(--gold);
       margin-top: auto;
@@ -497,7 +496,7 @@
       gap: 8px;
     }
 
-    /* Modals & Drawers */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -570,6 +569,27 @@
       color: var(--text);
       font-family: 'Cairo', sans-serif;
       font-size: 0.9rem;
+    }
+
+    .secret-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .secret-wrap .form-control {
+      padding-inline-end: 42px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      inset-inline-end: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 4px;
     }
 
     .option-chips {
@@ -658,6 +678,27 @@
       font-size: 0.86rem;
     }
 
+    .settings-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+
     .empty-state {
       text-align: center;
       padding: 36px 16px;
@@ -674,10 +715,10 @@
   <!-- Splash Screen -->
   <div id="splash">
     <div class="splash-logo-wrap">
-      <img src="tayf.jpg" alt="شعار متجر طيف" onerror="this.style.display='none'">
+      <img src="tayf.jpg" alt="Tayf Logo" onerror="this.style.display='none'">
     </div>
-    <div class="splash-title">طيف</div>
-    <p class="splash-sub">أهلاً بك في متجر طيف — كل ما تحتاجه في مكان واحد</p>
+    <div class="splash-title" id="splashTitle">طيف</div>
+    <p class="splash-sub" id="splashSub">أهلاً بك في متجر طيف — كل ما تحتاجه في مكان واحد</p>
     <div class="loader-bar">
       <div class="loader-fill"></div>
     </div>
@@ -687,15 +728,15 @@
   <header>
     <div class="nav-container">
       <a href="#" class="brand">
-        <img src="tayf.jpg" alt="طيف" class="brand-logo" onerror="this.style.display='none'">
+        <img src="tayf.jpg" alt="Tayf" class="brand-logo" onerror="this.style.display='none'">
         <div>
-          <span class="brand-name">طيف</span>
-          <span class="brand-tag">كل ما تحتاجه في مكان واحد</span>
+          <span class="brand-name" id="headerBrandName">طيف</span>
+          <span class="brand-tag" id="headerBrandTag">كل ما تحتاجه في مكان واحد</span>
         </div>
       </a>
 
       <div class="nav-actions">
-        <button class="btn btn-outline" id="themeToggle" title="تبديل الوضع">🌓</button>
+        <button class="btn btn-outline" id="openSettingsBtn" title="الإعدادات">⚙️ <span id="settingsBtnLabel">الإعدادات</span></button>
         <button class="btn btn-gold" id="openAdminBtn">لوحة الأدمن</button>
       </div>
     </div>
@@ -705,18 +746,18 @@
   <main class="container">
     <section class="hero">
       <div>
-        <h1>متجر طيف الإلكتروني</h1>
-        <p>تصفّح المنتجات بسهولة، استشر المساعد الذكي، وأرسل طلبك مباشرة.</p>
+        <h1 id="heroTitle">متجر طيف الإلكتروني</h1>
+        <p id="heroDesc">تصفّح المنتجات بسهولة، استشر المساعد الذكي، وأرسل طلبك مباشرة.</p>
         <div class="payment-strip">
-          <span>⚠️ تنبيه مهم: الدفع قبل الاستلام حصراً عبر شام كاش</span>
+          <span id="paymentNoticeText">⚠️ تنبيه مهم: الدفع قبل الاستلام حصراً عبر شام كاش ($)</span>
         </div>
       </div>
-      <a href="#aiAdvisorSection" class="btn btn-outline">💬 المساعد الذكي</a>
+      <a href="#aiAdvisorSection" class="btn btn-outline" id="jumpAiBtn">💬 المساعد الذكي</a>
     </section>
 
-    <!-- Search & 6 Required Categories -->
+    <!-- Search & 7 Categories -->
     <section class="controls-bar">
-      <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن منتج، لون، مقاس، أو وصف..." />
+      <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن منتج، لون، مقاس، أو مواصفة..." />
       <div class="categories-list" id="categoriesBar"></div>
     </section>
 
@@ -727,26 +768,17 @@
     <section class="ai-section" id="aiAdvisorSection">
       <div class="ai-header">
         <div>
-          <h2>✨ مساعد طيف الذكي</h2>
-          <p style="font-size: 0.85rem; color: var(--muted);">يشرح لك المنتجات، يرشّح الأنسب لميزانيتك ومواصفاتك، ويجيب عن أسئلتك.</p>
+          <h2 id="aiTitle">✨ مساعد طيف الذكي</h2>
+          <p id="aiSubtitle" style="font-size: 0.85rem; color: var(--muted);">يشرح لك المنتجات، يرشّح الأنسب لميزانيتك ($) ومواصفاتك، ويجيب عن أسئلتك.</p>
         </div>
       </div>
 
-      <div class="quick-prompts">
-        <button class="quick-chip" data-prompt="رشح لي منتجات ضمن ميزانية معينة">💰 ترشيح حسب الميزانية</button>
-        <button class="quick-chip" data-prompt="كيف الدفع وطريقة شام كاش؟">💳 طريقة الدفع وشام كاش</button>
-        <button class="quick-chip" data-prompt="ما هي الأقسام المتوفرة في المتجر؟">📦 الأقسام المتوفرة</button>
-        <button class="quick-chip" data-prompt="كيف أختار اللون والمقاس المناسب؟">🎨 اختيار اللون والمقاس</button>
-      </div>
+      <div class="quick-prompts" id="quickPromptsBar"></div>
 
-      <div class="ai-chat-box" id="aiChatBox">
-        <div class="msg msg-bot">
-          أهلاً بك في مساعد <strong>طيف</strong> الذكي! اسألني عن أي منتج في المتجر لشرح مواصفاته، أو اكتب لي ميزانيتك، القسم، اللون، أو المقاس الذي تبحث عنه لكي أرشّح لك الأنسب فوراً.
-        </div>
-      </div>
+      <div class="ai-chat-box" id="aiChatBox"></div>
 
       <div class="ai-input-row">
-        <input type="text" id="aiInput" class="form-control" placeholder="اكتب سؤالك أو ميزانيتك أو المواصفات التي تريدها..." />
+        <input type="text" id="aiInput" class="form-control" placeholder="اكتب سؤالك، ميزانيتك بالدولار، أو المواصفات التي تريدها..." />
         <button class="btn btn-gold" id="aiSendBtn">إرسال</button>
       </div>
     </section>
@@ -759,8 +791,50 @@
         <h3 id="modalProductTitle">تفاصيل المنتج</h3>
         <button class="close-btn" id="closeOrderModal">✕</button>
       </div>
-
       <div id="modalProductBody"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="settingsModalTitle">إعدادات المتجر</h3>
+        <button class="close-btn" id="closeSettingsModal">✕</button>
+      </div>
+
+      <div class="settings-box">
+        <div class="settings-row">
+          <div>
+            <strong id="langSettingLabel">لغة الموقع / Language</strong>
+            <div style="font-size:0.8rem; color:var(--muted);" id="langSettingDesc">التبديل بين العربية والإنجليزية للموقع</div>
+          </div>
+          <button class="btn btn-gold" id="toggleLangBtn">English</button>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <strong id="themeSettingLabel">المظهر الليلي / النهاري</strong>
+            <div style="font-size:0.8rem; color:var(--muted);" id="themeSettingDesc">تغيير ألوان الخلفية</div>
+          </div>
+          <button class="btn btn-outline" id="modalThemeBtn">🌓</button>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <strong id="shareSettingLabel">مشاركة المتجر</strong>
+            <div style="font-size:0.8rem; color:var(--muted);" id="shareSettingDesc">إرسال أو نسخ رابط متجر طيف</div>
+          </div>
+          <button class="btn btn-gold" id="shareSiteBtn">مشاركة</button>
+        </div>
+      </div>
+
+      <div class="mandatory-alert" style="margin-top:0;">
+        <strong id="paymentInfoTitle">بيانات الدفع (الدفع قبل الاستلام حصراً)</strong>
+        <div style="font-size:0.84rem;">العملة: دولار أمريكي ($)</div>
+        <div style="font-size:0.84rem;">المستلم: شادي عبد الحميد الشحنة</div>
+        <div class="shamcash-code">6434febaecd2869358499e4e4a45cd57</div>
+      </div>
     </div>
   </div>
 
@@ -768,7 +842,7 @@
   <div class="modal-backdrop" id="adminModal">
     <div class="modal-card">
       <div class="modal-top">
-        <h3>إدارة متجر طيف</h3>
+        <h3 id="adminModalTitle">إدارة متجر طيف</h3>
         <button class="close-btn" id="closeAdminModal">✕</button>
       </div>
 
@@ -776,12 +850,20 @@
       <div id="adminLoginView">
         <div class="form-group">
           <label>البريد الإلكتروني</label>
-          <input type="email" id="adminEmail" class="form-control" placeholder="admin10@gmail.com" />
+          <div class="secret-wrap">
+            <input type="password" id="adminEmail" class="form-control" autocomplete="username" placeholder="••••••••••••••" />
+            <button type="button" class="eye-btn" data-target="adminEmail" title="إظهار/إخفاء">👁️</button>
+          </div>
         </div>
+
         <div class="form-group">
           <label>كلمة السر</label>
-          <input type="password" id="adminPassword" class="form-control" placeholder="••••••••••" />
+          <div class="secret-wrap">
+            <input type="password" id="adminPassword" class="form-control" autocomplete="current-password" placeholder="••••••••••" />
+            <button type="button" class="eye-btn" data-target="adminPassword" title="إظهار/إخفاء">👁️</button>
+          </div>
         </div>
+
         <p id="adminAuthError" style="color: var(--danger); font-size: 0.84rem; margin-bottom: 10px;"></p>
         <button class="btn btn-gold" style="width: 100%;" id="adminLoginBtn">تسجيل الدخول</button>
       </div>
@@ -789,14 +871,14 @@
       <!-- Dashboard View -->
       <div id="adminDashboardView" style="display: none;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-          <span style="font-size: 0.85rem; color: var(--gold); font-weight: 700;">مرحباً بالأدمن</span>
+          <span style="font-size: 0.85rem; color: var(--gold); font-weight: 700;">لوحة تحكم الأدمن</span>
           <button class="btn btn-danger" id="adminLogoutBtn">تسجيل الخروج</button>
         </div>
 
         <form id="addProductForm">
           <div class="form-group">
             <label>اسم المنتج *</label>
-            <input type="text" id="pName" class="form-control" required placeholder="مثال: هودي قطني أو مكيف محمول" />
+            <input type="text" id="pName" class="form-control" required placeholder="اسم المنتج" />
           </div>
 
           <div class="form-group">
@@ -805,8 +887,8 @@
           </div>
 
           <div class="form-group">
-            <label>السعر *</label>
-            <input type="number" id="pPrice" class="form-control" required min="0" step="any" placeholder="مثال: 150000" />
+            <label>السعر بالدولار ($) *</label>
+            <input type="number" id="pPrice" class="form-control" required min="0.01" step="any" placeholder="مثال: 25" />
           </div>
 
           <div class="form-group">
@@ -827,13 +909,13 @@
 
           <div class="form-group">
             <label>شرح ومواصفات المنتج *</label>
-            <textarea id="pDesc" class="form-control" rows="3" required placeholder="اكتب وصفاً واضحاً يشرح مواصفات المنتج واستخداماته..."></textarea>
+            <textarea id="pDesc" class="form-control" rows="3" required placeholder="اكتب شرحاً واضحاً يشرح مواصفات المنتج واستخداماته..."></textarea>
           </div>
 
           <button type="submit" class="btn btn-gold" style="width: 100%; margin-bottom: 20px;">+ نشر المنتج في المتجر</button>
         </form>
 
-        <h4 style="margin-bottom: 10px; color: var(--gold);">المنتجات الحالية</h4>
+        <h4 style="margin-bottom: 10px; color: var(--gold);">المنتجات الحالية في المتجر</h4>
         <div id="adminProductsList"></div>
       </div>
     </div>
@@ -844,7 +926,6 @@
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
     import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
-    // Firebase Configuration (tayf-bb948)
     const firebaseConfig = {
       apiKey: "AIzaSyDQxu_0ROqNPtnQ23dXKewXqB5Cc11khbI",
       authDomain: "tayf-bb948.firebaseapp.com",
@@ -859,7 +940,11 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // Store Constants
+    // WhatsApp number formatted for wa.me (Syria +963)
+    const WHATSAPP_NUMBER = "963983765093";
+    const SHAMCASH_CODE = "6434febaecd2869358499e4e4a45cd57";
+    const SHAMCASH_NAME = "شادي عبد الحميد الشحنة";
+
     const CATEGORIES = [
       "الكل",
       "كهربائيات",
@@ -867,92 +952,192 @@
       "المطبخ وادواته",
       "تكييف",
       "اكسسوارات موبايل",
-      "أحذية"
+      "أحذية",
+      "مكياج"
     ];
 
-    const SHAMCASH_CODE = "6434febaecd2869358499e4e4a45cd57";
-    const SHAMCASH_NAME = "شادي عبد الحميد الشحنة";
-    // ضع رقم الواتساب هنا عند توفره بصيغة دولية بدون أصفار بادئة أو رموز، مثال: "963900000000"
-    const WHATSAPP_NUMBER = "";
+    const CAT_EN = {
+      "الكل": "All",
+      "كهربائيات": "Electrical",
+      "البسة": "Clothing",
+      "المطبخ وادواته": "Kitchen & Tools",
+      "تكييف": "AC & Cooling",
+      "اكسسوارات موبايل": "Mobile Accessories",
+      "أحذية": "Shoes",
+      "مكياج": "Makeup"
+    };
 
-    // Sample starter products (displayed if Firestore collection is empty)
-    const STARTER_PRODUCTS = [
-      {
-        id: "sample-1",
-        name: "مروحة تبريد ومكيف مكتبي صامت",
-        category: "تكييف",
-        price: 185000,
-        image: "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=600&q=80",
-        colors: ["أبيض", "أسود"],
-        sizes: [],
-        description: "توزيع هواء هادئ ومناسب للغرف والمكاتب مع استهلاك اقتصادي للطاقة وسهولة في التحكم بدرجة التدفق."
+    const I18N = {
+      ar: {
+        dir: "rtl",
+        lang: "ar",
+        title: "طيف — كل ما تحتاجه في مكان واحد",
+        splashTitle: "طيف",
+        splashSub: "أهلاً بك في متجر طيف — كل ما تحتاجه في مكان واحد",
+        headerTag: "كل ما تحتاجه في مكان واحد",
+        settingsBtn: "الإعدادات",
+        adminBtn: "لوحة الأدمن",
+        heroTitle: "متجر طيف الإلكتروني",
+        heroDesc: "تصفّح المنتجات بسهولة، استشر المساعد الذكي، وأرسل طلبك مباشرة.",
+        paymentNotice: "⚠️ تنبيه مهم: الدفع قبل الاستلام حصراً عبر شام كاش ($)",
+        jumpAi: "💬 المساعد الذكي",
+        searchPlaceholder: "ابحث عن منتج، لون، مقاس، أو مواصفة...",
+        aiTitle: "✨ مساعد طيف الذكي",
+        aiSubtitle: "يشرح لك المنتجات، يرشّح الأنسب لميزانيتك ($) ومواصفاتك، ويجيب عن أسئلتك.",
+        aiInputPlaceholder: "اكتب سؤالك، ميزانيتك بالدولار، أو المواصفات التي تريدها...",
+        aiSend: "إرسال",
+        aiWelcome: "أهلاً بك في مساعد طيف الذكي! اكتب ميزانيتك بالدولار (مثلاً: ميزانيتي 50$) أو القسم أو اللون أو المواصفات المطلوبة لأرشّح لك من المنتجات المتوفرة، أو اطلب شرح أي منتج.",
+        emptyStore: "لا توجد منتجات مضافة في هذا القسم حالياً.",
+        orderNow: "اطلب الآن",
+        explainBtn: "✨ شرح",
+        toggleLangBtn: "English",
+        shareBtn: "مشاركة",
+        copiedLink: "تم نسخ رابط المتجر ✓"
       },
-      {
-        id: "sample-2",
-        name: "طقم أواني طبخ غير لاصق",
-        category: "المطبخ وادواته",
-        price: 240000,
-        image: "https://images.unsplash.com/photo-1584990347449-a2d4ff59b2a7?w=600&q=80",
-        colors: ["أسود", "ذهبي"],
-        sizes: [],
-        description: "تصميم عملي يوزع الحرارة بالتساوي وسهل التنظيف، مثالي للاستخدام اليومي في المطبخ."
-      },
-      {
-        id: "sample-3",
-        name: "حذاء رياضي يومي مريح",
-        category: "أحذية",
-        price: 165000,
-        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
-        colors: ["أسود", "أبيض", "رمادي"],
-        sizes: ["41", "42", "43", "44"],
-        description: "نعل مرن ومبطن لراحة القدم أثناء المشي الطويل والاستخدام اليومي المتواصل."
-      },
-      {
-        id: "sample-4",
-        name: "شاحن سريع وسماعة لاسلكية",
-        category: "اكسسوارات موبايل",
-        price: 95000,
-        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
-        colors: ["أسود", "أبيض"],
-        sizes: [],
-        description: "أداء ثابت وصوت واضح مع توافق عملي للهواتف الذكية اليومية."
+      en: {
+        dir: "ltr",
+        lang: "en",
+        title: "Tayf — Everything You Need in One Place",
+        splashTitle: "Tayf",
+        splashSub: "Welcome to Tayf Store — Everything you need in one place",
+        headerTag: "Everything you need in one place",
+        settingsBtn: "Settings",
+        adminBtn: "Admin",
+        heroTitle: "Tayf Online Store",
+        heroDesc: "Browse products easily, ask the smart assistant, and send your order directly.",
+        paymentNotice: "⚠️ Important: Payment before delivery only via ShamCash ($)",
+        jumpAi: "💬 Smart Assistant",
+        searchPlaceholder: "Search product, color, size, or specs...",
+        aiTitle: "✨ Tayf Smart Assistant",
+        aiSubtitle: "Explains products, recommends options within your budget ($) and specs, and answers questions.",
+        aiInputPlaceholder: "Ask a question, enter your budget in USD ($), or desired specs...",
+        aiSend: "Send",
+        aiWelcome: "Welcome to Tayf Smart Assistant! Enter your budget in USD (e.g., budget 50$), category, color, or specs to get recommendations from available products, or ask for a product explanation.",
+        emptyStore: "No products available in this category right now.",
+        orderNow: "Order Now",
+        explainBtn: "✨ Explain",
+        toggleLangBtn: "العربية",
+        shareBtn: "Share",
+        copiedLink: "Store link copied ✓"
       }
-    ];
+    };
 
-    let allProducts = [...STARTER_PRODUCTS];
+    let currentLang = localStorage.getItem("tayf_lang") || "ar";
+    let allProducts = [];
     let selectedCategory = "الكل";
     let searchQuery = "";
 
-    // Splash hide within ~1.6s (strictly <= 2s)
+    function formatPrice(val) {
+      const num = Number(val) || 0;
+      return `$${num.toLocaleString()}`;
+    }
+
+    function normalizeDigits(str) {
+      const arabicMap = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9" };
+      const persianMap = { "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4", "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9" };
+      return String(str).replace(/[٠-٩۰-۹]/g, ch => arabicMap[ch] || persianMap[ch] || ch);
+    }
+
+    // Splash hide within ~1.5s (<= 2s)
     window.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => {
         const splash = document.getElementById("splash");
         if (splash) splash.classList.add("hide");
-      }, 1600);
+      }, 1500);
     });
 
+    // Apply Language
+    function applyLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "ar";
+      localStorage.setItem("tayf_lang", currentLang);
+      const t = I18N[currentLang];
+
+      document.documentElement.lang = t.lang;
+      document.documentElement.dir = t.dir;
+      document.title = t.title;
+
+      document.getElementById("splashTitle").textContent = t.splashTitle;
+      document.getElementById("splashSub").textContent = t.splashSub;
+      document.getElementById("headerBrandName").textContent = t.splashTitle;
+      document.getElementById("headerBrandTag").textContent = t.headerTag;
+      document.getElementById("settingsBtnLabel").textContent = t.settingsBtn;
+      document.getElementById("openAdminBtn").textContent = t.adminBtn;
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroDesc").textContent = t.heroDesc;
+      document.getElementById("paymentNoticeText").textContent = t.paymentNotice;
+      document.getElementById("jumpAiBtn").textContent = t.jumpAi;
+      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+      document.getElementById("aiTitle").textContent = t.aiTitle;
+      document.getElementById("aiSubtitle").textContent = t.aiSubtitle;
+      document.getElementById("aiInput").placeholder = t.aiInputPlaceholder;
+      document.getElementById("aiSendBtn").textContent = t.aiSend;
+      document.getElementById("toggleLangBtn").textContent = t.toggleLangBtn;
+      document.getElementById("shareSiteBtn").textContent = t.shareBtn;
+
+      renderCategories();
+      renderProducts();
+      renderQuickPrompts();
+      resetWelcomeMessage();
+    }
+
+    function resetWelcomeMessage() {
+      const box = document.getElementById("aiChatBox");
+      if (box && box.children.length === 0) {
+        appendChatMsg(I18N[currentLang].aiWelcome, "bot");
+      }
+    }
+
     // Theme Toggle
-    const themeToggle = document.getElementById("themeToggle");
     const savedTheme = localStorage.getItem("tayf_theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
 
-    themeToggle.addEventListener("click", () => {
+    function toggleTheme() {
       const current = document.documentElement.getAttribute("data-theme");
       const next = current === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem("tayf_theme", next);
+    }
+
+    document.getElementById("modalThemeBtn").addEventListener("click", toggleTheme);
+
+    // Settings Modal
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("openSettingsBtn").addEventListener("click", () => settingsModal.classList.add("open"));
+    document.getElementById("closeSettingsModal").addEventListener("click", () => settingsModal.classList.remove("open"));
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) settingsModal.classList.remove("open");
     });
 
-    // Render Categories
+    document.getElementById("toggleLangBtn").addEventListener("click", () => {
+      applyLanguage(currentLang === "ar" ? "en" : "ar");
+    });
+
+    document.getElementById("shareSiteBtn").addEventListener("click", async () => {
+      const shareUrl = window.location.href;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: I18N[currentLang].title, url: shareUrl });
+          return;
+        } catch (_) {}
+      }
+      navigator.clipboard?.writeText(shareUrl);
+      alert(I18N[currentLang].copiedLink);
+    });
+
+    // Categories
     const categoriesBar = document.getElementById("categoriesBar");
     const pCategorySelect = document.getElementById("pCategory");
+
+    function getCatLabel(cat) {
+      return currentLang === "en" ? (CAT_EN[cat] || cat) : cat;
+    }
 
     function renderCategories() {
       categoriesBar.innerHTML = "";
       CATEGORIES.forEach(cat => {
         const btn = document.createElement("button");
         btn.className = `cat-pill ${selectedCategory === cat ? "active" : ""}`;
-        btn.textContent = cat;
+        btn.textContent = getCatLabel(cat);
         btn.addEventListener("click", () => {
           selectedCategory = cat;
           renderCategories();
@@ -970,25 +1155,25 @@
       });
     }
 
-    // Search Input
+    // Search
     document.getElementById("searchInput").addEventListener("input", (e) => {
       searchQuery = e.target.value.trim().toLowerCase();
       renderProducts();
     });
 
-    // Render Products
+    // Render Products (starts empty until products are added in Firestore)
     const productsGrid = document.getElementById("productsGrid");
 
     function renderProducts() {
       const filtered = allProducts.filter(p => {
         const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
-        const haystack = `${p.name} ${p.category} ${p.description} ${(p.colors || []).join(" ")} ${(p.sizes || []).join(" ")}`.toLowerCase();
+        const haystack = `${p.name || ""} ${p.category || ""} ${p.description || ""} ${(p.colors || []).join(" ")} ${(p.sizes || []).join(" ")}`.toLowerCase();
         const matchSearch = !searchQuery || haystack.includes(searchQuery);
         return matchCat && matchSearch;
       });
 
       if (!filtered.length) {
-        productsGrid.innerHTML = `<div class="empty-state">لا توجد منتجات مطابقة للبحث أو القسم المحدد حالياً.</div>`;
+        productsGrid.innerHTML = `<div class="empty-state">${I18N[currentLang].emptyStore}</div>`;
         return;
       }
 
@@ -996,23 +1181,25 @@
       filtered.forEach(product => {
         const card = document.createElement("article");
         card.className = "product-card";
-        const colorsText = (product.colors || []).join("، ") || "حسب المتوفر";
-        const sizesText = (product.sizes && product.sizes.length) ? ` | المقاسات: ${product.sizes.join("، ")}` : "";
+        const colorsText = (product.colors || []).join("، ") || (currentLang === "en" ? "As available" : "حسب المتوفر");
+        const sizesText = (product.sizes && product.sizes.length)
+          ? ` | ${currentLang === "en" ? "Sizes" : "المقاسات"}: ${product.sizes.join("، ")}`
+          : "";
 
         card.innerHTML = `
           <div>
             <img src="${product.image}" alt="${product.name}" class="product-img" onerror="this.src='tayf.jpg'">
             <div class="product-body">
-              <span class="product-cat">${product.category}</span>
+              <span class="product-cat">${getCatLabel(product.category)}</span>
               <h3 class="product-title">${product.name}</h3>
-              <p class="product-desc">${product.description}</p>
-              <div class="product-meta">الألوان: ${colorsText}${sizesText}</div>
-              <div class="product-price">${Number(product.price).toLocaleString()}</div>
+              <p class="product-desc">${product.description || ""}</p>
+              <div class="product-meta">${currentLang === "en" ? "Colors" : "الألوان"}: ${colorsText}${sizesText}</div>
+              <div class="product-price">${formatPrice(product.price)}</div>
             </div>
           </div>
           <div class="product-actions">
-            <button class="btn btn-gold" data-order-id="${product.id}">اطلب الآن</button>
-            <button class="btn btn-outline" data-explain-id="${product.id}" title="شرح المنتج بالمساعد الذكي">✨ شرح</button>
+            <button class="btn btn-gold" data-order-id="${product.id}">${I18N[currentLang].orderNow}</button>
+            <button class="btn btn-outline" data-explain-id="${product.id}">${I18N[currentLang].explainBtn}</button>
           </div>
         `;
 
@@ -1026,7 +1213,7 @@
       });
     }
 
-    // Order Modal Logic
+    // Order Modal
     const orderModal = document.getElementById("orderModal");
     const modalProductTitle = document.getElementById("modalProductTitle");
     const modalProductBody = document.getElementById("modalProductBody");
@@ -1038,15 +1225,15 @@
 
     function openOrderModal(product) {
       modalProductTitle.textContent = product.name;
-      const colors = product.colors && product.colors.length ? product.colors : ["افتراضي"];
+      const colors = (product.colors && product.colors.length) ? product.colors : ["افتراضي"];
       const sizes = product.sizes || [];
       let chosenColor = "";
       let chosenSize = sizes.length === 1 ? sizes[0] : "";
 
       modalProductBody.innerHTML = `
         <img src="${product.image}" alt="${product.name}" style="width:100%; height:180px; object-fit:cover; border-radius:12px; margin-bottom:10px;" onerror="this.src='tayf.jpg'">
-        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">${product.description}</p>
-        <div style="font-weight:800; color:var(--gold); font-size:1.05rem; margin-bottom:12px;">السعر: ${Number(product.price).toLocaleString()}</div>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">${product.description || ""}</p>
+        <div style="font-weight:800; color:var(--gold); font-size:1.08rem; margin-bottom:12px;">${formatPrice(product.price)}</div>
 
         <div class="form-group">
           <label>اختر اللون المطلوب (إجباري) *</label>
@@ -1076,10 +1263,10 @@
 
         <div class="mandatory-alert">
           <strong>⚠️ ملاحظة هامة: الدفع قبل الاستلام حصراً</strong>
-          <span>يتم تحويل المبلغ عبر تطبيق شام كاش قبل تأكيد وتسليم الطلب.</span>
+          <span>يتم تحويل المبلغ بالدولار ($) عبر شام كاش قبل تأكيد وتسليم الطلب.</span>
           <div class="shamcash-box">
             <div style="font-size:0.82rem; font-weight:700;">المستلم: ${SHAMCASH_NAME}</div>
-            <div class="shamcash-code" id="shamcashText">${SHAMCASH_CODE}</div>
+            <div class="shamcash-code">${SHAMCASH_CODE}</div>
             <button type="button" class="btn btn-outline" id="copyShamcashBtn" style="padding:5px 10px; font-size:0.8rem;">نسخ رمز شام كاش</button>
             <div id="qrcodeWrap"></div>
           </div>
@@ -1089,7 +1276,6 @@
         <button type="button" class="btn btn-gold" style="width:100%;" id="confirmOrderBtn">تأكيد وإرسال الطلب عبر واتساب</button>
       `;
 
-      // Generate clean QR code for ShamCash code only
       new QRCode(document.getElementById("qrcodeWrap"), {
         text: SHAMCASH_CODE,
         width: 118,
@@ -1142,19 +1328,14 @@
 `مرحباً متجر طيف، أود طلب منتج:
 • المنتج: ${product.name}
 • القسم: ${product.category}
-• السعر: ${Number(product.price).toLocaleString()}
+• السعر: ${formatPrice(product.price)}
 • اللون: ${chosenColor}${chosenSize ? `\n• المقاس: ${chosenSize}` : ""}
 • الاسم: ${name}
 • التواصل والعنوان: ${info}
 • تنبيه: الدفع قبل الاستلام حصراً عبر شام كاش (${SHAMCASH_NAME})`;
 
-        if (WHATSAPP_NUMBER) {
-          const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-          window.open(url, "_blank");
-        } else {
-          navigator.clipboard?.writeText(msg);
-          alert("تم تجهيز تفاصيل الطلب ونسخها للحافظة. أضف رقم الواتساب في الكود (WHATSAPP_NUMBER) لتفعيل الفتح التلقائي.");
-        }
+        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+        window.open(url, "_blank");
       });
 
       orderModal.classList.add("open");
@@ -1163,6 +1344,36 @@
     // Smart AI Advisor & Chat
     const aiChatBox = document.getElementById("aiChatBox");
     const aiInput = document.getElementById("aiInput");
+    const quickPromptsBar = document.getElementById("quickPromptsBar");
+
+    function renderQuickPrompts() {
+      const prompts = currentLang === "en"
+        ? [
+            { label: "💰 Budget up to $100", q: "My budget is $100" },
+            { label: "💳 ShamCash Payment", q: "How does payment and ShamCash work?" },
+            { label: "📦 Categories", q: "What categories are available?" },
+            { label: "🎨 Colors & Sizes", q: "How do I choose color and size?" }
+          ]
+        : [
+            { label: "💰 ميزانيتي 100 دولار", q: "ميزانيتي 100 دولار" },
+            { label: "💳 الدفع وشام كاش", q: "كيف الدفع وطريقة شام كاش؟" },
+            { label: "📦 الأقسام المتوفرة", q: "ما هي الأقسام المتوفرة؟" },
+            { label: "🎨 اللون والمقاس", q: "كيف أختار اللون والمقاس؟" }
+          ];
+
+      quickPromptsBar.innerHTML = "";
+      prompts.forEach(item => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "quick-chip";
+        chip.textContent = item.label;
+        chip.addEventListener("click", () => {
+          appendChatMsg(item.q, "user");
+          setTimeout(() => appendChatMsg(generateSmartReply(item.q), "bot"), 200);
+        });
+        quickPromptsBar.appendChild(chip);
+      });
+    }
 
     function appendChatMsg(text, sender = "bot") {
       const div = document.createElement("div");
@@ -1173,61 +1384,81 @@
     }
 
     function explainProductWithAI(product) {
-      appendChatMsg(`اشرح لي عن: ${product.name}`, "user");
-      const colors = (product.colors || []).join("، ") || "غير محدد";
-      const sizes = (product.sizes && product.sizes.length) ? product.sizes.join("، ") : "لا يحتاج مقاساً";
+      appendChatMsg(currentLang === "en" ? `Explain: ${product.name}` : `اشرح لي عن: ${product.name}`, "user");
+      const colors = (product.colors || []).join("، ") || "—";
+      const sizes = (product.sizes && product.sizes.length) ? product.sizes.join("، ") : "—";
       const reply =
-`شرح المنتج «${product.name}» (${product.category}):
-• المواصفات: ${product.description}
-• السعر: ${Number(product.price).toLocaleString()}
-• الألوان المتوفرة: ${colors}
+`• المنتج: ${product.name} (${getCatLabel(product.category)})
+• السعر: ${formatPrice(product.price)}
+• الشرح والمواصفات: ${product.description || "—"}
+• الألوان: ${colors}
 • المقاسات: ${sizes}
-• ملاحظة الدفع: الدفع قبل الاستلام حصراً عبر شام كاش باسم ${SHAMCASH_NAME}.`;
-      setTimeout(() => appendChatMsg(reply, "bot"), 250);
+• الدفع: الدفع قبل الاستلام حصراً عبر شام كاش (${SHAMCASH_NAME}).`;
+      setTimeout(() => appendChatMsg(reply, "bot"), 200);
+    }
+
+    function extractBudget(rawText) {
+      const clean = normalizeDigits(rawText).replace(/,/g, "");
+      const match = clean.match(/(\d+(?:\.\d+)?)\s*(k|thousand|الف|ألف)?/i);
+      if (!match) return null;
+      let val = parseFloat(match[1]);
+      if (match[2]) val *= 1000;
+      return isNaN(val) ? null : val;
     }
 
     function generateSmartReply(userText) {
-      const q = userText.toLowerCase();
+      const q = normalizeDigits(userText).toLowerCase().trim();
 
-      if (q.includes("شام كاش") || q.includes("دفع") || q.includes("استلام") || q.includes("تحويل")) {
-        return `الدفع في متجر طيف يتم قبل الاستلام حصراً عبر شام كاش.\n• اسم المستلم: ${SHAMCASH_NAME}\n• رمز الحساب: ${SHAMCASH_CODE}\nبعد التحويل يمكنك إرسال تفاصيل طلبك واللون/المقاس المطلوب.`;
+      if (q.includes("شام كاش") || q.includes("shamcash") || q.includes("دفع") || q.includes("payment") || q.includes("استلام")) {
+        return `الدفع قبل الاستلام حصراً بالدولار ($) عبر شام كاش.\n• المستلم: ${SHAMCASH_NAME}\n• الرمز: ${SHAMCASH_CODE}`;
       }
 
-      if (q.includes("أقسام") || q.includes("الأقسام") || q.includes("اقسام")) {
-        return `الأقسام المتوفرة في متجر طيف هي:\n1. كهربائيات\n2. البسة\n3. المطبخ وادواته\n4. تكييف\n5. اكسسوارات موبايل\n6. أحذية`;
+      if (q.includes("أقسام") || q.includes("اقسام") || q.includes("categories") || q.includes("قسم")) {
+        const list = CATEGORIES.filter(c => c !== "الكل").map((c, i) => `${i + 1}. ${getCatLabel(c)}`).join("\n");
+        return `الأقسام المتوفرة في المتجر:\n${list}`;
       }
 
-      if (q.includes("مقاس") || q.includes("لون") || q.includes("الوان")) {
-        return `عند الضغط على "اطلب الآن" لأي منتج، ستظهر لك الألوان المتوفرة لاختيار اللون المطلوب، وإذا كان المنتج من الألبسة أو الأحذية أو له مقاسات ستظهر خانة المقاس أيضاً قبل إرسال الطلب.`;
+      if (q.includes("مقاس") || q.includes("size") || q.includes("لون") || q.includes("color")) {
+        return `عند الضغط على "اطلب الآن" لأي منتج، ستختار اللون المطلوب (والمقاس إن وُجد) ثم تُرسل تفاصيل الطلب مباشرة.`;
       }
 
-      // Budget extraction (e.g. 200000 or 200k)
-      const numMatch = q.replace(/,/g, "").match(/(\d+)\s*(k|الف|ألف)?/);
-      let budget = null;
-      if (numMatch) {
-        budget = Number(numMatch[1]);
-        if (numMatch[2]) budget *= 1000;
+      if (!allProducts.length) {
+        return `المتجر جاهز وسيتم عرض المنتجات فور إضافتها من لوحة الأدمن. يمكنك سؤالي عن الأقسام أو طريقة الدفع عبر شام كاش.`;
       }
+
+      const budget = extractBudget(q);
+      const keywords = q
+        .replace(/[^\p{L}\p{N}\s.]/gu, " ")
+        .split(/\s+/)
+        .filter(w => w.length > 1 && !["ميزانيتي", "بحدود", "معي", "دولار", "dollar", "usd", "budget", "بدي", "اريد", "ابحث", "عن"].includes(w));
 
       const matched = allProducts.filter(p => {
-        const text = `${p.name} ${p.category} ${p.description} ${(p.colors || []).join(" ")}`.toLowerCase();
-        const wordMatch = q.split(/\s+/).some(w => w.length > 2 && text.includes(w));
-        const budgetMatch = budget ? Number(p.price) <= budget : false;
-        return wordMatch || budgetMatch;
+        const priceNum = Number(p.price) || 0;
+        const text = `${p.name || ""} ${p.category || ""} ${p.description || ""} ${(p.colors || []).join(" ")} ${(p.sizes || []).join(" ")}`.toLowerCase();
+        const matchesKeyword = keywords.length ? keywords.some(k => text.includes(k)) : false;
+        const matchesBudget = budget !== null ? priceNum <= budget : false;
+
+        if (budget !== null && keywords.length) return matchesBudget && matchesKeyword;
+        if (budget !== null) return matchesBudget;
+        return matchesKeyword;
       });
 
       if (matched.length) {
-        const list = matched.slice(0, 4).map(p =>
-          `• ${p.name} (${p.category}) — السعر: ${Number(p.price).toLocaleString()} | الألوان: ${(p.colors || []).join("، ")}`
+        const lines = matched.slice(0, 5).map(p =>
+          `• ${p.name} (${getCatLabel(p.category)}) — ${formatPrice(p.price)} | الألوان: ${(p.colors || []).join("، ")}`
         ).join("\n");
-        return `بناءً على طلبك، هذه أفضل الخيارات المتوفرة حالياً في متجر طيف:\n${list}\n\nاكتب اسم أي منتج من القائمة لأشرح لك تفاصيله أكثر.`;
+        return `المنتجات المناسبة لطلبك:\n${lines}\n\nاكتب اسم أي منتج لأشرح لك تفاصيله كاملة.`;
       }
 
-      const fallbackList = allProducts.slice(0, 3).map(p =>
-        `• ${p.name} — ${Number(p.price).toLocaleString()}`
+      if (budget !== null) {
+        return `لا توجد منتجات متوفرة حالياً ضمن ميزانية ${formatPrice(budget)}. جرّب رفع الميزانية أو كتابة القسم المطلوب.`;
+      }
+
+      const sampleList = allProducts.slice(0, 4).map(p =>
+        `• ${p.name} — ${formatPrice(p.price)}`
       ).join("\n");
 
-      return `يمكنني مساعدتك في اختيار المنتج المناسب، شرح المواصفات، أو معرفة طريقة الدفع.\nإليك بعض المنتجات المتوفرة حالياً:\n${fallbackList}\n\nجرّب كتابة القسم أو الميزانية أو اسم الغرض الذي تبحث عنه.`;
+      return `لم أجد تطابقاً مباشراً لكلمة "${userText}". إليك منتجات متوفرة حالياً:\n${sampleList}\n\nاكتب ميزانيتك بالدولار أو اسم القسم أو المنتج.`;
     }
 
     function handleAISubmit() {
@@ -1235,7 +1466,7 @@
       if (!val) return;
       appendChatMsg(val, "user");
       aiInput.value = "";
-      setTimeout(() => appendChatMsg(generateSmartReply(val), "bot"), 250);
+      setTimeout(() => appendChatMsg(generateSmartReply(val), "bot"), 200);
     }
 
     document.getElementById("aiSendBtn").addEventListener("click", handleAISubmit);
@@ -1243,11 +1474,12 @@
       if (e.key === "Enter") handleAISubmit();
     });
 
-    document.querySelectorAll(".quick-chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        const prompt = chip.dataset.prompt;
-        appendChatMsg(prompt, "user");
-        setTimeout(() => appendChatMsg(generateSmartReply(prompt), "bot"), 250);
+    // Eye toggle for hidden email & password fields
+    document.querySelectorAll(".eye-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.dataset.target);
+        if (!target) return;
+        target.type = target.type === "password" ? "text" : "password";
       });
     });
 
@@ -1326,7 +1558,7 @@
           createdAt: Date.now()
         });
         e.target.reset();
-        alert("تمت إضافة المنتج بنجاح.");
+        alert("تم نشر المنتج بنجاح.");
       } catch (err) {
         alert("تعذر حفظ المنتج في قاعدة البيانات. تحقق من قواعد Firestore.");
       }
@@ -1335,48 +1567,49 @@
     function renderAdminProductsList() {
       const listEl = document.getElementById("adminProductsList");
       listEl.innerHTML = "";
+      if (!allProducts.length) {
+        listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--muted);">لا توجد منتجات حالياً.</div>`;
+        return;
+      }
       allProducts.forEach(p => {
         const item = document.createElement("div");
         item.className = "admin-list-item";
         item.innerHTML = `
           <div>
             <strong>${p.name}</strong>
-            <div style="font-size:0.78rem; color:var(--muted);">${p.category} — ${Number(p.price).toLocaleString()}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">${p.category} — ${formatPrice(p.price)}</div>
           </div>
         `;
-        if (!String(p.id).startsWith("sample-")) {
-          const delBtn = document.createElement("button");
-          delBtn.className = "btn btn-danger";
-          delBtn.textContent = "حذف";
-          delBtn.addEventListener("click", async () => {
-            try {
-              await deleteDoc(doc(db, "products", p.id));
-            } catch (err) {
-              alert("تعذر حذف المنتج.");
-            }
-          });
-          item.appendChild(delBtn);
-        }
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", async () => {
+          try {
+            await deleteDoc(doc(db, "products", p.id));
+          } catch (err) {
+            alert("تعذر حذف المنتج.");
+          }
+        });
+        item.appendChild(delBtn);
         listEl.appendChild(item);
       });
     }
 
-    // Real-time Firestore listener for products
+    // Real-time Firestore listener (empty until admin adds items)
     const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
     onSnapshot(q, (snapshot) => {
-      const dbProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      allProducts = dbProducts.length ? dbProducts : [...STARTER_PRODUCTS];
+      allProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       renderProducts();
       if (auth.currentUser) {
         renderAdminProductsList();
       }
     }, () => {
+      allProducts = [];
       renderProducts();
     });
 
     // Initial render
-    renderCategories();
-    renderProducts();
+    applyLanguage(currentLang);
   </script>
 </body>
 </html>
