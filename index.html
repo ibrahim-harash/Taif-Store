@@ -786,10 +786,18 @@
       display: flex;
       justify-content: center;
       margin: 10px auto 8px;
-      padding: 10px;
+      padding: 14px;
       background: #ffffff;
       border-radius: 12px;
       width: fit-content;
+    }
+
+    .qr-frame canvas {
+      display: block;
+    }
+
+    .qr-frame img {
+      display: none !important;
     }
 
     .qr-actions {
@@ -1248,32 +1256,38 @@
       return String(str).replace(/[٠-٩۰-۹]/g, ch => arabicMap[ch] || persianMap[ch] || ch);
     }
 
-    // QR Code Render & Download Helper
-    function renderQrInto(containerEl, size = 136) {
+    // Reliable QR Render & High-Contrast Padded PNG Download
+    function renderQrInto(containerEl, size = 160) {
       containerEl.innerHTML = "";
       new QRCode(containerEl, {
         text: SHAMCASH_CODE,
         width: size,
-        height: size
+        height: size,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
       });
     }
 
     function downloadQrImage(containerEl, filename = "tayf-shamcash-qr.png") {
-      const canvas = containerEl.querySelector("canvas");
-      const img = containerEl.querySelector("img");
-      let dataUrl = "";
-
-      if (canvas && typeof canvas.toDataURL === "function") {
-        dataUrl = canvas.toDataURL("image/png");
-      } else if (img && img.src) {
-        dataUrl = img.src;
-      }
-
-      if (!dataUrl) {
+      const sourceCanvas = containerEl.querySelector("canvas");
+      if (!sourceCanvas || sourceCanvas.width === 0 || sourceCanvas.height === 0) {
         alert("تعذر تجهيز صورة QR حالياً.");
         return;
       }
 
+      const pad = 32;
+      const outSize = sourceCanvas.width + pad * 2;
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = outSize;
+      exportCanvas.height = outSize;
+
+      const ctx = exportCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, outSize, outSize);
+      ctx.drawImage(sourceCanvas, pad, pad, sourceCanvas.width, sourceCanvas.height);
+
+      const dataUrl = exportCanvas.toDataURL("image/png");
       const link = document.createElement("a");
       link.href = dataUrl;
       link.download = filename;
@@ -1306,7 +1320,7 @@
     // Splash hide within ~1.5s
     window.addEventListener("DOMContentLoaded", () => {
       const homeQrWrap = document.getElementById("homeQrWrap");
-      if (homeQrWrap) renderQrInto(homeQrWrap, 136);
+      if (homeQrWrap) renderQrInto(homeQrWrap, 160);
 
       setTimeout(() => {
         const splash = document.getElementById("splash");
@@ -1591,7 +1605,7 @@
       `;
 
       const orderQrWrap = document.getElementById("orderQrWrap");
-      renderQrInto(orderQrWrap, 128);
+      renderQrInto(orderQrWrap, 152);
 
       document.getElementById("orderDownloadQrBtn").addEventListener("click", () => {
         downloadQrImage(orderQrWrap, "tayf-shamcash-qr.png");
