@@ -50,7 +50,7 @@
       overflow-x: hidden;
     }
 
-    /* Splash Screen (<= 1.6s) */
+    /* Splash Screen (<= 1.5s) */
     #splash {
       position: fixed;
       inset: 0;
@@ -124,7 +124,17 @@
       100% { width: 100%; }
     }
 
-    /* Header */
+    /* Gentle Sway Animation for Main Menu Logo */
+    @keyframes gentleSway {
+      0%, 100% {
+        transform: rotate(-3.5deg) translateY(0px);
+      }
+      50% {
+        transform: rotate(3.5deg) translateY(-1.5px);
+      }
+    }
+
+    /* Header & Main Navigation */
     header {
       position: sticky;
       top: 0;
@@ -151,6 +161,7 @@
       gap: 10px;
       text-decoration: none;
       color: var(--text);
+      cursor: pointer;
     }
 
     .brand-logo {
@@ -179,6 +190,66 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    /* Primary Menu Tabs with Swaying Logo */
+    .main-menu {
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+    }
+
+    .main-menu-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-logo-sway {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      background: var(--cream);
+      box-shadow: 0 2px 10px rgba(212, 163, 56, 0.25);
+      animation: gentleSway 3.4s ease-in-out infinite;
+      transform-origin: center center;
+      cursor: pointer;
+    }
+
+    .menu-tabs-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .menu-tab {
+      font-family: 'Cairo', sans-serif;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .menu-tab.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #161108;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(212, 163, 56, 0.25);
     }
 
     .btn {
@@ -222,59 +293,123 @@
       border: 1px solid rgba(224, 82, 82, 0.35);
     }
 
-    /* Main Container */
+    /* Main Container & Views */
     .container {
       max-width: 1200px;
       margin: 0 auto;
       padding: 18px 16px 60px;
     }
 
-    /* Hero Banner */
-    .hero {
+    .view-section {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Home Overview Cards */
+    .hero-card {
       background: linear-gradient(135deg, var(--surface-2), var(--surface));
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 20px;
+      padding: 22px;
       margin-bottom: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
       box-shadow: var(--shadow);
     }
 
-    .hero h1 {
-      font-size: 1.45rem;
+    .hero-card h1 {
+      font-size: 1.5rem;
       font-weight: 800;
       color: var(--gold);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
-    .hero p {
+    .hero-card p {
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.94rem;
+      margin-bottom: 14px;
     }
 
-    .payment-strip {
-      margin-top: 10px;
-      display: inline-flex;
+    .info-badges {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .info-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .info-box h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 6px;
+      display: flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(212, 163, 56, 0.14);
-      border: 1px solid var(--gold);
-      color: var(--gold-light);
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
+      gap: 6px;
     }
 
-    [data-theme="light"] .payment-strip {
-      color: #7d5809;
+    .info-box p {
+      font-size: 0.88rem;
+      color: var(--muted);
     }
 
-    /* Search & Categories */
+    .section-heading {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 20px 0 12px;
+    }
+
+    .home-cats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .home-cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .home-cat-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+    }
+
+    .home-cat-icon {
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .home-cat-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Products View */
     .controls-bar {
       display: flex;
       flex-direction: column;
@@ -327,12 +462,10 @@
       border-color: transparent;
     }
 
-    /* Products Grid */
     .products-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
       gap: 16px;
-      margin-bottom: 30px;
     }
 
     .product-card {
@@ -417,20 +550,14 @@
       border-radius: 18px;
       padding: 18px;
       box-shadow: var(--shadow);
-      margin-bottom: 24px;
     }
 
     .ai-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
       margin-bottom: 14px;
     }
 
     .ai-header h2 {
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       color: var(--gold);
       font-weight: 800;
     }
@@ -440,7 +567,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
-      max-height: 360px;
+      height: 380px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -724,64 +851,105 @@
     </div>
   </div>
 
-  <!-- Top Bar -->
+  <!-- Top Bar & Main Menu -->
   <header>
     <div class="nav-container">
-      <a href="#" class="brand">
+      <div class="brand" id="brandHomeBtn">
         <img src="tayf.jpg" alt="Tayf" class="brand-logo" onerror="this.style.display='none'">
         <div>
           <span class="brand-name" id="headerBrandName">طيف</span>
           <span class="brand-tag" id="headerBrandTag">كل ما تحتاجه في مكان واحد</span>
         </div>
-      </a>
+      </div>
 
       <div class="nav-actions">
         <button class="btn btn-outline" id="openSettingsBtn" title="الإعدادات">⚙️ <span id="settingsBtnLabel">الإعدادات</span></button>
         <button class="btn btn-gold" id="openAdminBtn">لوحة الأدمن</button>
       </div>
     </div>
+
+    <nav class="main-menu" aria-label="القائمة الرئيسية">
+      <div class="main-menu-inner">
+        <img src="tayf.jpg" alt="Tayf Menu Logo" class="menu-logo-sway" id="menuLogoBtn" title="طيف" onerror="this.style.display='none'">
+        <div class="menu-tabs-grid">
+          <button class="menu-tab active" data-view="homeView" id="tabHome">🏠 الرئيسية</button>
+          <button class="menu-tab" data-view="productsView" id="tabProducts">🛍️ المنتجات</button>
+          <button class="menu-tab" data-view="aiView" id="tabAi">✨ المساعد الذكي</button>
+        </div>
+      </div>
+    </nav>
   </header>
 
-  <!-- Main Content -->
   <main class="container">
-    <section class="hero">
-      <div>
-        <h1 id="heroTitle">متجر طيف الإلكتروني</h1>
-        <p id="heroDesc">تصفّح المنتجات بسهولة، استشر المساعد الذكي، وأرسل طلبك مباشرة.</p>
-        <div class="payment-strip">
-          <span id="paymentNoticeText">⚠️ تنبيه مهم: الدفع قبل الاستلام حصراً عبر شام كاش ($)</span>
+
+    <!-- 1. HOME / OVERVIEW VIEW -->
+    <section id="homeView" class="view-section active">
+      <div class="hero-card">
+        <h1 id="heroTitle">أهلاً بك في متجر طيف</h1>
+        <p id="heroDesc">وجهتك المتكاملة للتسوق بسهولة وأمان — كل ما تحتاجه من منتجات متنوعة في مكان واحد وبأسعار واضحة بالدولار ($).</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-gold" id="heroBrowseBtn">🛍️ تصفّح المنتجات الآن</button>
+          <button class="btn btn-outline" id="heroAiBtn">✨ اسأل المساعد الذكي</button>
         </div>
       </div>
-      <a href="#aiAdvisorSection" class="btn btn-outline" id="jumpAiBtn">💬 المساعد الذكي</a>
+
+      <div class="info-badges">
+        <div class="info-box">
+          <h3 id="saudiTitle">🇸🇦 مركزنا الرئيسي في السعودية</h3>
+          <p id="saudiDesc">تنويه هام: المركز الرئيسي لمتجر طيف يقع في المملكة العربية السعودية، ويتم تنسيق وتجهيز جميع الطلبات منه مباشرةً.</p>
+        </div>
+
+        <div class="info-box">
+          <h3 id="payRuleTitle">💳 الدفع قبل الاستلام حصراً</h3>
+          <p id="payRuleDesc">جميع الأسعار بالدولار الأمريكي ($)، ويُشترط إتمام التحويل عبر شام كاش قبل تأكيد وتسليم الطلب.</p>
+        </div>
+
+        <div class="info-box">
+          <h3 id="howOrderTitle">📦 طريقة الطلب السريعة</h3>
+          <p id="howOrderDesc">اختر القسم والمنتج، حدد اللون والمقاس المطلوب، ثم أرسل بياناتك مباشرة عبر واتساب لتأكيد الطلب.</p>
+        </div>
+      </div>
+
+      <h2 class="section-heading" id="homeCatsHeading">تصفّح حسب القسم</h2>
+      <div class="home-cats-grid" id="homeCatsGrid"></div>
+
+      <div class="shamcash-box">
+        <strong style="color:var(--gold); font-size:0.95rem;" id="homeShamcashHeader">بيانات التحويل المعتمدة — شام كاش ($)</strong>
+        <div style="font-size:0.84rem; margin-top:4px;">المستلم: <strong>شادي عبد الحميد الشحنة</strong></div>
+        <div class="shamcash-code">6434febaecd2869358499e4e4a45cd57</div>
+        <button type="button" class="btn btn-outline" id="homeCopyShamcashBtn" style="padding:5px 12px; font-size:0.82rem;">نسخ رمز شام كاش</button>
+      </div>
     </section>
 
-    <!-- Search & 7 Categories -->
-    <section class="controls-bar">
-      <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن منتج، لون، مقاس، أو مواصفة..." />
-      <div class="categories-list" id="categoriesBar"></div>
+    <!-- 2. PRODUCTS VIEW -->
+    <section id="productsView" class="view-section">
+      <div class="controls-bar">
+        <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن منتج، لون، مقاس، أو مواصفة..." />
+        <div class="categories-list" id="categoriesBar"></div>
+      </div>
+
+      <div class="products-grid" id="productsGrid"></div>
     </section>
 
-    <!-- Products Grid -->
-    <section class="products-grid" id="productsGrid"></section>
-
-    <!-- Smart AI Advisor & Chat -->
-    <section class="ai-section" id="aiAdvisorSection">
-      <div class="ai-header">
-        <div>
+    <!-- 3. SMART AI ASSISTANT VIEW -->
+    <section id="aiView" class="view-section">
+      <div class="ai-section">
+        <div class="ai-header">
           <h2 id="aiTitle">✨ مساعد طيف الذكي</h2>
-          <p id="aiSubtitle" style="font-size: 0.85rem; color: var(--muted);">يشرح لك المنتجات، يرشّح الأنسب لميزانيتك ($) ومواصفاتك، ويجيب عن أسئلتك.</p>
+          <p id="aiSubtitle" style="font-size: 0.85rem; color: var(--muted);">يشرح لك أي منتج، يرشّح الأنسب لميزانيتك ($) ومواصفاتك، ويجيب عن أسئلتك حول المركز والدفع.</p>
+        </div>
+
+        <div class="quick-prompts" id="quickPromptsBar"></div>
+
+        <div class="ai-chat-box" id="aiChatBox"></div>
+
+        <div class="ai-input-row">
+          <input type="text" id="aiInput" class="form-control" placeholder="اكتب سؤالك، ميزانيتك بالدولار، أو المواصفات التي تريدها..." />
+          <button class="btn btn-gold" id="aiSendBtn">إرسال</button>
         </div>
       </div>
-
-      <div class="quick-prompts" id="quickPromptsBar"></div>
-
-      <div class="ai-chat-box" id="aiChatBox"></div>
-
-      <div class="ai-input-row">
-        <input type="text" id="aiInput" class="form-control" placeholder="اكتب سؤالك، ميزانيتك بالدولار، أو المواصفات التي تريدها..." />
-        <button class="btn btn-gold" id="aiSendBtn">إرسال</button>
-      </div>
     </section>
+
   </main>
 
   <!-- Product Details & Order Modal -->
@@ -806,33 +974,34 @@
       <div class="settings-box">
         <div class="settings-row">
           <div>
-            <strong id="langSettingLabel">لغة الموقع / Language</strong>
-            <div style="font-size:0.8rem; color:var(--muted);" id="langSettingDesc">التبديل بين العربية والإنجليزية للموقع</div>
+            <strong>لغة الموقع / Language</strong>
+            <div style="font-size:0.8rem; color:var(--muted);">التبديل بين العربية والإنجليزية للموقع</div>
           </div>
           <button class="btn btn-gold" id="toggleLangBtn">English</button>
         </div>
 
         <div class="settings-row">
           <div>
-            <strong id="themeSettingLabel">المظهر الليلي / النهاري</strong>
-            <div style="font-size:0.8rem; color:var(--muted);" id="themeSettingDesc">تغيير ألوان الخلفية</div>
+            <strong>المظهر الليلي / النهاري</strong>
+            <div style="font-size:0.8rem; color:var(--muted);">تغيير ألوان الخلفية</div>
           </div>
           <button class="btn btn-outline" id="modalThemeBtn">🌓</button>
         </div>
 
         <div class="settings-row">
           <div>
-            <strong id="shareSettingLabel">مشاركة المتجر</strong>
-            <div style="font-size:0.8rem; color:var(--muted);" id="shareSettingDesc">إرسال أو نسخ رابط متجر طيف</div>
+            <strong>مشاركة المتجر</strong>
+            <div style="font-size:0.8rem; color:var(--muted);">إرسال أو نسخ رابط متجر طيف</div>
           </div>
           <button class="btn btn-gold" id="shareSiteBtn">مشاركة</button>
         </div>
       </div>
 
       <div class="mandatory-alert" style="margin-top:0;">
-        <strong id="paymentInfoTitle">بيانات الدفع (الدفع قبل الاستلام حصراً)</strong>
-        <div style="font-size:0.84rem;">العملة: دولار أمريكي ($)</div>
-        <div style="font-size:0.84rem;">المستلم: شادي عبد الحميد الشحنة</div>
+        <strong>معلومات المتجر والدفع</strong>
+        <div style="font-size:0.84rem;">• المركز الرئيسي: المملكة العربية السعودية</div>
+        <div style="font-size:0.84rem;">• الدفع قبل الاستلام حصراً بالدولار ($)</div>
+        <div style="font-size:0.84rem;">• المستلم: شادي عبد الحميد الشحنة</div>
         <div class="shamcash-code">6434febaecd2869358499e4e4a45cd57</div>
       </div>
     </div>
@@ -842,7 +1011,7 @@
   <div class="modal-backdrop" id="adminModal">
     <div class="modal-card">
       <div class="modal-top">
-        <h3 id="adminModalTitle">إدارة متجر طيف</h3>
+        <h3>إدارة متجر طيف</h3>
         <button class="close-btn" id="closeAdminModal">✕</button>
       </div>
 
@@ -940,7 +1109,6 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // WhatsApp number formatted for wa.me (Syria +963)
     const WHATSAPP_NUMBER = "963983765093";
     const SHAMCASH_CODE = "6434febaecd2869358499e4e4a45cd57";
     const SHAMCASH_NAME = "شادي عبد الحميد الشحنة";
@@ -955,6 +1123,16 @@
       "أحذية",
       "مكياج"
     ];
+
+    const CAT_ICONS = {
+      "كهربائيات": "⚡",
+      "البسة": "👕",
+      "المطبخ وادواته": "🍳",
+      "تكييف": "❄️",
+      "اكسسوارات موبايل": "🎧",
+      "أحذية": "👟",
+      "مكياج": "💄"
+    };
 
     const CAT_EN = {
       "الكل": "All",
@@ -977,16 +1155,26 @@
         headerTag: "كل ما تحتاجه في مكان واحد",
         settingsBtn: "الإعدادات",
         adminBtn: "لوحة الأدمن",
-        heroTitle: "متجر طيف الإلكتروني",
-        heroDesc: "تصفّح المنتجات بسهولة، استشر المساعد الذكي، وأرسل طلبك مباشرة.",
-        paymentNotice: "⚠️ تنبيه مهم: الدفع قبل الاستلام حصراً عبر شام كاش ($)",
-        jumpAi: "💬 المساعد الذكي",
+        tabHome: "🏠 الرئيسية",
+        tabProducts: "🛍️ المنتجات",
+        tabAi: "✨ المساعد الذكي",
+        heroTitle: "أهلاً بك في متجر طيف",
+        heroDesc: "وجهتك المتكاملة للتسوق بسهولة وأمان — كل ما تحتاجه من منتجات متنوعة في مكان واحد وبأسعار واضحة بالدولار ($).",
+        heroBrowse: "🛍️ تصفّح المنتجات الآن",
+        heroAi: "✨ اسأل المساعد الذكي",
+        saudiTitle: "🇸🇦 مركزنا الرئيسي في السعودية",
+        saudiDesc: "تنويه هام: المركز الرئيسي لمتجر طيف يقع في المملكة العربية السعودية، ويتم تنسيق وتجهيز جميع الطلبات منه مباشرةً.",
+        payRuleTitle: "💳 الدفع قبل الاستلام حصراً",
+        payRuleDesc: "جميع الأسعار بالدولار الأمريكي ($)، ويُشترط إتمام التحويل عبر شام كاش قبل تأكيد وتسليم الطلب.",
+        howOrderTitle: "📦 طريقة الطلب السريعة",
+        howOrderDesc: "اختر القسم والمنتج، حدد اللون والمقاس المطلوب، ثم أرسل بياناتك مباشرة عبر واتساب لتأكيد الطلب.",
+        homeCatsHeading: "تصفّح حسب القسم",
         searchPlaceholder: "ابحث عن منتج، لون، مقاس، أو مواصفة...",
         aiTitle: "✨ مساعد طيف الذكي",
-        aiSubtitle: "يشرح لك المنتجات، يرشّح الأنسب لميزانيتك ($) ومواصفاتك، ويجيب عن أسئلتك.",
+        aiSubtitle: "يشرح لك أي منتج، يرشّح الأنسب لميزانيتك ($) ومواصفاتك، ويجيب عن أسئلتك حول المركز والدفع.",
         aiInputPlaceholder: "اكتب سؤالك، ميزانيتك بالدولار، أو المواصفات التي تريدها...",
         aiSend: "إرسال",
-        aiWelcome: "أهلاً بك في مساعد طيف الذكي! اكتب ميزانيتك بالدولار (مثلاً: ميزانيتي 50$) أو القسم أو اللون أو المواصفات المطلوبة لأرشّح لك من المنتجات المتوفرة، أو اطلب شرح أي منتج.",
+        aiWelcome: "أهلاً بك في مساعد طيف الذكي! اسألني عن موقع المركز في السعودية، طريقة الدفع عبر شام كاش، الأقسام المتوفرة، أو اكتب ميزانيتك بالدولار ($) لأرشّح لك الأنسب.",
         emptyStore: "لا توجد منتجات مضافة في هذا القسم حالياً.",
         orderNow: "اطلب الآن",
         explainBtn: "✨ شرح",
@@ -1003,16 +1191,26 @@
         headerTag: "Everything you need in one place",
         settingsBtn: "Settings",
         adminBtn: "Admin",
-        heroTitle: "Tayf Online Store",
-        heroDesc: "Browse products easily, ask the smart assistant, and send your order directly.",
-        paymentNotice: "⚠️ Important: Payment before delivery only via ShamCash ($)",
-        jumpAi: "💬 Smart Assistant",
+        tabHome: "🏠 Home",
+        tabProducts: "🛍️ Products",
+        tabAi: "✨ Smart Assistant",
+        heroTitle: "Welcome to Tayf Store",
+        heroDesc: "Your complete shopping destination — everything you need in one place with clear USD ($) pricing.",
+        heroBrowse: "🛍️ Browse Products",
+        heroAi: "✨ Ask Smart Assistant",
+        saudiTitle: "🇸🇦 Main Center in Saudi Arabia",
+        saudiDesc: "Important Notice: Tayf Store's main center is located in Saudi Arabia, where all orders are coordinated and prepared.",
+        payRuleTitle: "💳 Payment Before Delivery Only",
+        payRuleDesc: "All prices are in USD ($). Transfer via ShamCash is required before confirming and delivering the order.",
+        howOrderTitle: "📦 Fast Ordering Process",
+        howOrderDesc: "Choose a category and product, select your color and size, and send your details directly via WhatsApp.",
+        homeCatsHeading: "Browse by Category",
         searchPlaceholder: "Search product, color, size, or specs...",
         aiTitle: "✨ Tayf Smart Assistant",
-        aiSubtitle: "Explains products, recommends options within your budget ($) and specs, and answers questions.",
-        aiInputPlaceholder: "Ask a question, enter your budget in USD ($), or desired specs...",
+        aiSubtitle: "Explains products, recommends options within your USD ($) budget and specs, and answers store questions.",
+        aiInputPlaceholder: "Ask about our Saudi center, ShamCash payment, or enter your USD budget...",
         aiSend: "Send",
-        aiWelcome: "Welcome to Tayf Smart Assistant! Enter your budget in USD (e.g., budget 50$), category, color, or specs to get recommendations from available products, or ask for a product explanation.",
+        aiWelcome: "Welcome to Tayf Smart Assistant! Ask me about our Saudi Arabia center, ShamCash payment, available categories, or enter your USD ($) budget for recommendations.",
         emptyStore: "No products available in this category right now.",
         orderNow: "Order Now",
         explainBtn: "✨ Explain",
@@ -1038,7 +1236,28 @@
       return String(str).replace(/[٠-٩۰-۹]/g, ch => arabicMap[ch] || persianMap[ch] || ch);
     }
 
-    // Splash hide within ~1.5s (<= 2s)
+    // Navigation View Switcher
+    function switchView(viewId) {
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".menu-tab").forEach(tab => tab.classList.remove("active"));
+
+      const targetSec = document.getElementById(viewId);
+      const targetTab = document.querySelector(`.menu-tab[data-view="${viewId}"]`);
+      if (targetSec) targetSec.classList.add("active");
+      if (targetTab) targetTab.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".menu-tab").forEach(tab => {
+      tab.addEventListener("click", () => switchView(tab.dataset.view));
+    });
+
+    document.getElementById("brandHomeBtn").addEventListener("click", () => switchView("homeView"));
+    document.getElementById("menuLogoBtn").addEventListener("click", () => switchView("homeView"));
+    document.getElementById("heroBrowseBtn").addEventListener("click", () => switchView("productsView"));
+    document.getElementById("heroAiBtn").addEventListener("click", () => switchView("aiView"));
+
+    // Splash hide within ~1.5s
     window.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => {
         const splash = document.getElementById("splash");
@@ -1062,10 +1281,20 @@
       document.getElementById("headerBrandTag").textContent = t.headerTag;
       document.getElementById("settingsBtnLabel").textContent = t.settingsBtn;
       document.getElementById("openAdminBtn").textContent = t.adminBtn;
+      document.getElementById("tabHome").textContent = t.tabHome;
+      document.getElementById("tabProducts").textContent = t.tabProducts;
+      document.getElementById("tabAi").textContent = t.tabAi;
       document.getElementById("heroTitle").textContent = t.heroTitle;
       document.getElementById("heroDesc").textContent = t.heroDesc;
-      document.getElementById("paymentNoticeText").textContent = t.paymentNotice;
-      document.getElementById("jumpAiBtn").textContent = t.jumpAi;
+      document.getElementById("heroBrowseBtn").textContent = t.heroBrowse;
+      document.getElementById("heroAiBtn").textContent = t.heroAi;
+      document.getElementById("saudiTitle").textContent = t.saudiTitle;
+      document.getElementById("saudiDesc").textContent = t.saudiDesc;
+      document.getElementById("payRuleTitle").textContent = t.payRuleTitle;
+      document.getElementById("payRuleDesc").textContent = t.payRuleDesc;
+      document.getElementById("howOrderTitle").textContent = t.howOrderTitle;
+      document.getElementById("howOrderDesc").textContent = t.howOrderDesc;
+      document.getElementById("homeCatsHeading").textContent = t.homeCatsHeading;
       document.getElementById("searchInput").placeholder = t.searchPlaceholder;
       document.getElementById("aiTitle").textContent = t.aiTitle;
       document.getElementById("aiSubtitle").textContent = t.aiSubtitle;
@@ -1074,6 +1303,7 @@
       document.getElementById("toggleLangBtn").textContent = t.toggleLangBtn;
       document.getElementById("shareSiteBtn").textContent = t.shareBtn;
 
+      renderHomeCategories();
       renderCategories();
       renderProducts();
       renderQuickPrompts();
@@ -1099,6 +1329,14 @@
     }
 
     document.getElementById("modalThemeBtn").addEventListener("click", toggleTheme);
+
+    // Home Copy ShamCash
+    document.getElementById("homeCopyShamcashBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(SHAMCASH_CODE);
+      const btn = document.getElementById("homeCopyShamcashBtn");
+      btn.textContent = "تم النسخ ✓";
+      setTimeout(() => btn.textContent = "نسخ رمز شام كاش", 1800);
+    });
 
     // Settings Modal
     const settingsModal = document.getElementById("settingsModal");
@@ -1126,10 +1364,30 @@
 
     // Categories
     const categoriesBar = document.getElementById("categoriesBar");
+    const homeCatsGrid = document.getElementById("homeCatsGrid");
     const pCategorySelect = document.getElementById("pCategory");
 
     function getCatLabel(cat) {
       return currentLang === "en" ? (CAT_EN[cat] || cat) : cat;
+    }
+
+    function renderHomeCategories() {
+      homeCatsGrid.innerHTML = "";
+      CATEGORIES.filter(c => c !== "الكل").forEach(cat => {
+        const card = document.createElement("div");
+        card.className = "home-cat-card";
+        card.innerHTML = `
+          <span class="home-cat-icon">${CAT_ICONS[cat] || "📦"}</span>
+          <div class="home-cat-name">${getCatLabel(cat)}</div>
+        `;
+        card.addEventListener("click", () => {
+          selectedCategory = cat;
+          renderCategories();
+          renderProducts();
+          switchView("productsView");
+        });
+        homeCatsGrid.appendChild(card);
+      });
     }
 
     function renderCategories() {
@@ -1161,7 +1419,7 @@
       renderProducts();
     });
 
-    // Render Products (starts empty until products are added in Firestore)
+    // Render Products
     const productsGrid = document.getElementById("productsGrid");
 
     function renderProducts() {
@@ -1206,7 +1464,7 @@
         card.querySelector(`[data-order-id="${product.id}"]`).addEventListener("click", () => openOrderModal(product));
         card.querySelector(`[data-explain-id="${product.id}"]`).addEventListener("click", () => {
           explainProductWithAI(product);
-          document.getElementById("aiAdvisorSection").scrollIntoView({ behavior: "smooth" });
+          switchView("aiView");
         });
 
         productsGrid.appendChild(card);
@@ -1263,7 +1521,7 @@
 
         <div class="mandatory-alert">
           <strong>⚠️ ملاحظة هامة: الدفع قبل الاستلام حصراً</strong>
-          <span>يتم تحويل المبلغ بالدولار ($) عبر شام كاش قبل تأكيد وتسليم الطلب.</span>
+          <span>المركز الرئيسي في السعودية — يتم تحويل المبلغ بالدولار ($) عبر شام كاش قبل تأكيد وتسليم الطلب.</span>
           <div class="shamcash-box">
             <div style="font-size:0.82rem; font-weight:700;">المستلم: ${SHAMCASH_NAME}</div>
             <div class="shamcash-code">${SHAMCASH_CODE}</div>
@@ -1349,16 +1607,16 @@
     function renderQuickPrompts() {
       const prompts = currentLang === "en"
         ? [
+            { label: "🇸🇦 Where is the center?", q: "Where is your main center located?" },
             { label: "💰 Budget up to $100", q: "My budget is $100" },
             { label: "💳 ShamCash Payment", q: "How does payment and ShamCash work?" },
-            { label: "📦 Categories", q: "What categories are available?" },
-            { label: "🎨 Colors & Sizes", q: "How do I choose color and size?" }
+            { label: "📦 Categories", q: "What categories are available?" }
           ]
         : [
+            { label: "🇸🇦 أين يقع المركز؟", q: "أين يقع المركز الرئيسي للمتجر؟" },
             { label: "💰 ميزانيتي 100 دولار", q: "ميزانيتي 100 دولار" },
             { label: "💳 الدفع وشام كاش", q: "كيف الدفع وطريقة شام كاش؟" },
-            { label: "📦 الأقسام المتوفرة", q: "ما هي الأقسام المتوفرة؟" },
-            { label: "🎨 اللون والمقاس", q: "كيف أختار اللون والمقاس؟" }
+            { label: "📦 الأقسام المتوفرة", q: "ما هي الأقسام المتوفرة؟" }
           ];
 
       quickPromptsBar.innerHTML = "";
@@ -1393,7 +1651,7 @@
 • الشرح والمواصفات: ${product.description || "—"}
 • الألوان: ${colors}
 • المقاسات: ${sizes}
-• الدفع: الدفع قبل الاستلام حصراً عبر شام كاش (${SHAMCASH_NAME}).`;
+• تنويه: المركز الرئيسي في السعودية، والدفع قبل الاستلام حصراً عبر شام كاش (${SHAMCASH_NAME}).`;
       setTimeout(() => appendChatMsg(reply, "bot"), 200);
     }
 
@@ -1409,13 +1667,17 @@
     function generateSmartReply(userText) {
       const q = normalizeDigits(userText).toLowerCase().trim();
 
+      if (q.includes("سعودية") || q.includes("السعودية") || q.includes("مركز") || q.includes("موقع") || q.includes("saudi") || q.includes("location")) {
+        return `المركز الرئيسي لمتجر طيف يقع في المملكة العربية السعودية 🇸🇦، ويتم تجهيز وتنسيق جميع الطلبات منه مباشرةً.`;
+      }
+
       if (q.includes("شام كاش") || q.includes("shamcash") || q.includes("دفع") || q.includes("payment") || q.includes("استلام")) {
         return `الدفع قبل الاستلام حصراً بالدولار ($) عبر شام كاش.\n• المستلم: ${SHAMCASH_NAME}\n• الرمز: ${SHAMCASH_CODE}`;
       }
 
       if (q.includes("أقسام") || q.includes("اقسام") || q.includes("categories") || q.includes("قسم")) {
         const list = CATEGORIES.filter(c => c !== "الكل").map((c, i) => `${i + 1}. ${getCatLabel(c)}`).join("\n");
-        return `الأقسام المتوفرة في المتجر:\n${list}`;
+        return `الأقسام المتوفرة في متجر طيف:\n${list}`;
       }
 
       if (q.includes("مقاس") || q.includes("size") || q.includes("لون") || q.includes("color")) {
@@ -1423,7 +1685,7 @@
       }
 
       if (!allProducts.length) {
-        return `المتجر جاهز وسيتم عرض المنتجات فور إضافتها من لوحة الأدمن. يمكنك سؤالي عن الأقسام أو طريقة الدفع عبر شام كاش.`;
+        return `المتجر جاهز وسيتم عرض المنتجات فور إضافتها من لوحة الأدمن. يمكنك سؤالي عن المركز في السعودية أو الأقسام أو طريقة الدفع عبر شام كاش.`;
       }
 
       const budget = extractBudget(q);
@@ -1595,7 +1857,7 @@
       });
     }
 
-    // Real-time Firestore listener (empty until admin adds items)
+    // Real-time Firestore listener
     const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
     onSnapshot(q, (snapshot) => {
       allProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
