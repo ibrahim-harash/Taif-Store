@@ -1362,7 +1362,46 @@
     };
 
     let currentLang = localStorage.getItem("tayf_lang") || "ar";
-    let allProducts = [];
+
+    const PRODUCTS_CACHE_KEY = "tayf_products_fast_cache_v1";
+    function readCachedProducts() {
+      try {
+        const raw = localStorage.getItem(PRODUCTS_CACHE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+    function writeCachedProducts(items) {
+      try {
+        localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(Array.isArray(items) ? items : []));
+      } catch (_) {}
+    }
+    function compressProductImage(file, maxSide = 720, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const longest = Math.max(img.width || 1, img.height || 1);
+            const ratio = longest > maxSide ? maxSide / longest : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round((img.width || maxSide) * ratio));
+            canvas.height = Math.max(1, Math.round((img.height || maxSide) * ratio));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let allProducts = readCachedProducts();
     let selectedCategory = "الكل";
     let searchQuery = "";
 
@@ -1443,10 +1482,11 @@
       const homeQrWrap = document.getElementById("homeQrWrap");
       if (homeQrWrap) renderQrInto(homeQrWrap, 160);
 
+      renderProducts();
       setTimeout(() => {
         const splash = document.getElementById("splash");
         if (splash) splash.classList.add("hide");
-      }, 1500);
+      }, 600);
     });
 
     document.getElementById("homeDownloadQrBtn").addEventListener("click", () => {
@@ -1632,7 +1672,7 @@
           <div>
             <div class="product-img-box">
               <button type="button" class="info-q-btn" data-detail-id="${product.id}" title="التفاصيل" aria-label="التفاصيل">؟</button>
-              <img src="${product.image}" alt="${product.name}" class="product-img" onerror="this.src='tayf.jpg'">
+              <img src="${product.image}" alt="${product.name}" class="product-img" loading="eager" decoding="async" onerror="this.src='tayf.jpg'">
             </div>
             <div class="product-body">
               <span class="product-cat">${getCatLabel(product.category)}</span>
@@ -2123,7 +2163,7 @@
 
       let image = urlInput || "tayf.jpg";
       if (fileInput) {
-        image = await readFileAsDataURL(fileInput);
+        image = await compressProductImage(fileInput);
       }
 
       try {
@@ -2175,16 +2215,21 @@
       });
     }
 
-    // Real-time Firestore listener
+    // Real-time Firestore listener (includeMetadataChanges: true for instant local write reflection)
     const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
-    onSnapshot(q, (snapshot) => {
+    onSnapshot(q, { includeMetadataChanges: true }, (snapshot) => {
       allProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!snapshot.metadata.fromCache) {
+        writeCachedProducts(allProducts);
+      }
       renderProducts();
       if (auth.currentUser) {
         renderAdminProductsList();
       }
     }, () => {
-      allProducts = [];
+      if (!allProducts.length) {
+        allProducts = readCachedProducts();
+      }
       renderProducts();
     });
 
