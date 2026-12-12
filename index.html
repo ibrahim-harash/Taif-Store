@@ -508,6 +508,11 @@
       justify-content: center;
       overflow: hidden;
       border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .product-img-box:hover .product-img {
+      transform: scale(1.04);
     }
 
     [data-theme="light"] .product-img-box {
@@ -549,7 +554,7 @@
       height: 100%;
       object-fit: contain;
       display: block;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
     .product-img-box.is-loading .product-img {
@@ -1028,6 +1033,208 @@
       grid-column: 1 / -1;
       font-size: 0.88rem;
     }
+
+    /* Currency Switcher Badge & Controls */
+    .price-currency-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: auto;
+      flex-wrap: wrap;
+    }
+
+    .currency-toggle-btn {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--gold);
+      background: rgba(212, 163, 56, 0.14);
+      color: var(--gold);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .currency-toggle-btn:hover {
+      background: var(--gold);
+      color: #161108;
+    }
+
+    .modal-currency-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .currency-pill-group {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .curr-pill {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .curr-pill.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #161108;
+      border-color: transparent;
+    }
+
+    /* Social Media Modal Cards */
+    .social-links-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .social-card-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .social-card-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      background: var(--surface-2);
+    }
+
+    .social-card-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .social-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .social-fb {
+      background: rgba(24, 119, 242, 0.16);
+      color: #4599ff;
+      border: 1px solid rgba(24, 119, 242, 0.35);
+    }
+
+    .social-ig {
+      background: linear-gradient(135deg, rgba(225, 48, 108, 0.18), rgba(247, 119, 55, 0.18));
+      color: #ff6b9d;
+      border: 1px solid rgba(225, 48, 108, 0.35);
+    }
+
+    /* Details Image Zoom Hint & Lightbox */
+    .zoomable-img-wrap {
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    .zoom-hint-badge {
+      position: absolute;
+      bottom: 8px;
+      inset-inline-end: 8px;
+      background: rgba(15, 13, 10, 0.84);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 1200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox-backdrop.open {
+      display: flex;
+    }
+
+    .lightbox-toolbar {
+      position: fixed;
+      top: 14px;
+      inset-inline-start: 14px;
+      inset-inline-end: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 1210;
+      pointer-events: none;
+    }
+
+    .lightbox-controls {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .lightbox-stage {
+      width: 100%;
+      height: 82vh;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-stage img {
+      max-width: 92vw;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 12px;
+      transition: transform 0.2s ease;
+      transform-origin: center center;
+      cursor: zoom-in;
+    }
+
+    .lightbox-stage img.zoomed {
+      max-width: none;
+      max-height: none;
+      cursor: zoom-out;
+    }
+
   </style>
 </head>
 <body>
@@ -1056,8 +1263,8 @@
       </div>
 
       <div class="nav-actions">
+        <button class="btn btn-outline" id="openSocialBtn" title="مواقع التواصل">🌐 <span id="socialBtnLabel">تواصل معنا</span></button>
         <button class="btn btn-outline" id="openSettingsBtn" title="الإعدادات">⚙️ <span id="settingsBtnLabel">الإعدادات</span></button>
-        <button class="btn btn-gold" id="openAdminBtn">لوحة الأدمن</button>
       </div>
     </div>
 
@@ -1192,6 +1399,22 @@
           </div>
           <button class="btn btn-gold" id="shareSiteBtn">مشاركة</button>
         </div>
+
+        <div class="settings-row">
+          <div>
+            <strong>العملة الافتراضية وسعر الصرف</strong>
+            <div style="font-size:0.8rem; color:var(--muted);" id="sarRateStatusText">سعر الصرف التلقائي: 1$ = 3.75 ر.س</div>
+          </div>
+          <button class="btn btn-outline" id="globalCurrencyBtn">USD ($)</button>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <strong>لوحة تحكم الأدمن</strong>
+            <div style="font-size:0.8rem; color:var(--muted);">إدارة المنتجات والأسعار (خاص بالإدارة)</div>
+          </div>
+          <button class="btn btn-gold" id="openAdminBtn">لوحة الأدمن</button>
+        </div>
       </div>
 
       <div class="mandatory-alert" style="margin-top:0;">
@@ -1201,6 +1424,60 @@
         <div style="font-size:0.84rem;">• المستلم: شادي عبد الحميد الشحنة</div>
         <div class="shamcash-code">6434febaecd2869358499e4e4a45cd57</div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Social Media Modal -->
+  <div class="modal-backdrop" id="socialModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="socialModalTitle">حسابات متجر طيف الرسمية</h3>
+        <button class="close-btn" id="closeSocialModal">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;" id="socialModalDesc">
+        تابعنا على منصات التواصل الاجتماعي للاطلاع على أحدث العروض والمنتجات الجديدة:
+      </p>
+      <div class="social-links-grid">
+        <a href="https://www.facebook.com/share/1EKLcdnHGE/" target="_blank" rel="noopener noreferrer" class="social-card-link">
+          <div class="social-card-info">
+            <div class="social-icon-badge social-fb">f</div>
+            <div>
+              <strong style="display:block; font-size:0.96rem;">فيسبوك — Facebook</strong>
+              <span style="font-size:0.78rem; color:var(--muted);">الصفحة الرسمية لمتجر طيف على فيسبوك</span>
+            </div>
+          </div>
+          <span class="btn btn-gold" style="padding:5px 11px; font-size:0.78rem;">زيارة ↗</span>
+        </a>
+
+        <a href="https://www.instagram.com/taif200911?lqvp=dG5laHJhOWo1MnQ4" target="_blank" rel="noopener noreferrer" class="social-card-link">
+          <div class="social-card-info">
+            <div class="social-icon-badge social-ig">📸</div>
+            <div>
+              <strong style="display:block; font-size:0.96rem;">إنستغرام — Instagram</strong>
+              <span style="font-size:0.78rem; color:var(--muted);">@taif200911 — تابع صور وعروض المنتجات</span>
+            </div>
+          </div>
+          <span class="btn btn-gold" style="padding:5px 11px; font-size:0.78rem;">زيارة ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image Zoom Lightbox -->
+  <div class="lightbox-backdrop" id="imageZoomLightbox">
+    <div class="lightbox-toolbar">
+      <div class="lightbox-controls">
+        <button type="button" class="btn btn-gold" id="zoomInBtn">🔍+ تكبير</button>
+        <button type="button" class="btn btn-outline" id="zoomOutBtn" style="background:rgba(25,21,16,0.85);">🔍- تصغير</button>
+        <button type="button" class="btn btn-outline" id="zoomResetBtn" style="background:rgba(25,21,16,0.85);">↺ حجم طبيعي</button>
+      </div>
+      <div class="lightbox-controls">
+        <button type="button" class="btn btn-danger" id="closeZoomLightbox" style="background:rgba(25,21,16,0.9);">✕ إغلاق</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="zoomLightboxImg" src="" alt="تكبير صورة المنتج" />
     </div>
   </div>
 
@@ -1282,7 +1559,7 @@
 
           <div class="form-group">
             <label>التفاصيل والمواصفات *</label>
-            <textarea id="pDesc" class="form-control" rows="3" required placeholder="اكتب التفاصيل الكاملة التي تظهر للزبون عند ضغط إشارة الاستفهام..."></textarea>
+            <textarea id="pDesc" class="form-control" rows="3" required placeholder="اكتب التفاصيل الكاملة التي تظهر للزبون عند الضغط على صورة المنتج..."></textarea>
           </div>
 
           <button type="submit" id="publishProductBtn" class="btn btn-gold" style="width: 100%; margin-bottom: 20px;">+ نشر المنتج في المتجر</button>
@@ -1358,6 +1635,7 @@
         splashTitle: "طيف",
         splashSub: "أهلاً بك في متجر طيف — كل ما تحتاجه في مكان واحد",
         headerTag: "كل ما تحتاجه في مكان واحد",
+        socialBtn: "تواصل معنا",
         settingsBtn: "الإعدادات",
         adminBtn: "لوحة الأدمن",
         tabHome: "🏠 الرئيسية",
@@ -1393,6 +1671,7 @@
         splashTitle: "Tayf",
         splashSub: "Welcome to Tayf Store — Everything you need in one place",
         headerTag: "Everything you need in one place",
+        socialBtn: "Social Links",
         settingsBtn: "Settings",
         adminBtn: "Admin",
         tabHome: "🏠 Home",
@@ -1530,9 +1809,69 @@
     let searchQuery = "";
     let editingProductId = null;
 
-    function formatPrice(val) {
-      const num = Number(val) || 0;
-      return `$${num.toLocaleString()}`;
+    // نظام العملة التلقائي (دولار أمريكي USD <-> ريال سعودي SAR)
+    const SAR_RATE_CACHE_KEY = "tayf_usd_sar_rate_v1";
+    let usdToSarRate = parseFloat(localStorage.getItem(SAR_RATE_CACHE_KEY)) || 3.75;
+    let defaultCurrency = localStorage.getItem("tayf_default_currency") || "USD";
+    const productCurrencyMap = {}; // يحفظ عملة كل منتج على حدة
+
+    function getProductCurrency(productId) {
+      if (productId && productCurrencyMap[productId]) {
+        return productCurrencyMap[productId];
+      }
+      return defaultCurrency;
+    }
+
+    function formatPrice(val, currency = "USD") {
+      const usdAmount = Number(val) || 0;
+      if (currency === "SAR") {
+        const sarAmount = usdAmount * usdToSarRate;
+        const formattedSar = sarAmount % 1 === 0
+          ? sarAmount.toLocaleString("en-US")
+          : sarAmount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return currentLang === "en" ? `${formattedSar} SAR` : `${formattedSar} ر.س`;
+      }
+      const formattedUsd = usdAmount % 1 === 0
+        ? usdAmount.toLocaleString("en-US")
+        : usdAmount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `$${formattedUsd}`;
+    }
+
+    function updateSarRateDisplay() {
+      const statusEl = document.getElementById("sarRateStatusText");
+      const globalCurrBtn = document.getElementById("globalCurrencyBtn");
+      if (statusEl) {
+        statusEl.textContent = currentLang === "en"
+          ? `Live Auto Rate: $1 = ${usdToSarRate.toFixed(2)} SAR`
+          : `سعر الصرف التلقائي: 1$ = ${usdToSarRate.toFixed(2)} ر.س`;
+      }
+      if (globalCurrBtn) {
+        globalCurrBtn.textContent = defaultCurrency === "SAR"
+          ? (currentLang === "en" ? "SAR (ر.س)" : "ريال سعودي (ر.س)")
+          : (currentLang === "en" ? "USD ($)" : "دولار ($)");
+      }
+    }
+
+    async function fetchLiveUsdToSarRate() {
+      const endpoints = [
+        "https://open.er-api.com/v6/latest/USD",
+        "https://api.exchangerate-api.com/v4/latest/USD"
+      ];
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const rate = Number(data?.rates?.SAR);
+          if (rate && rate > 1 && rate < 10) {
+            usdToSarRate = Number(rate.toFixed(4));
+            localStorage.setItem(SAR_RATE_CACHE_KEY, String(usdToSarRate));
+            updateSarRateDisplay();
+            renderProducts();
+            return;
+          }
+        } catch (_) {}
+      }
     }
 
     function normalizeDigits(str) {
@@ -1604,6 +1943,8 @@
       const homeQrWrap = document.getElementById("homeQrWrap");
       if (homeQrWrap) renderQrInto(homeQrWrap, 160);
 
+      updateSarRateDisplay();
+      fetchLiveUsdToSarRate();
       renderProducts();
       setTimeout(() => {
         const splash = document.getElementById("splash");
@@ -1628,8 +1969,10 @@
       document.getElementById("splashSub").textContent = t.splashSub;
       document.getElementById("headerBrandName").textContent = t.splashTitle;
       document.getElementById("headerBrandTag").textContent = t.headerTag;
+      document.getElementById("socialBtnLabel").textContent = t.socialBtn;
       document.getElementById("settingsBtnLabel").textContent = t.settingsBtn;
       document.getElementById("openAdminBtn").textContent = t.adminBtn;
+      updateSarRateDisplay();
       document.getElementById("tabHome").textContent = t.tabHome;
       document.getElementById("tabProducts").textContent = t.tabProducts;
       document.getElementById("tabAi").textContent = t.tabAi;
@@ -1686,10 +2029,28 @@
     });
 
     const settingsModal = document.getElementById("settingsModal");
-    document.getElementById("openSettingsBtn").addEventListener("click", () => settingsModal.classList.add("open"));
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      updateSarRateDisplay();
+      settingsModal.classList.add("open");
+    });
     document.getElementById("closeSettingsModal").addEventListener("click", () => settingsModal.classList.remove("open"));
     settingsModal.addEventListener("click", (e) => {
       if (e.target === settingsModal) settingsModal.classList.remove("open");
+    });
+
+    document.getElementById("globalCurrencyBtn").addEventListener("click", () => {
+      defaultCurrency = defaultCurrency === "USD" ? "SAR" : "USD";
+      localStorage.setItem("tayf_default_currency", defaultCurrency);
+      Object.keys(productCurrencyMap).forEach(k => delete productCurrencyMap[k]);
+      updateSarRateDisplay();
+      renderProducts();
+    });
+
+    const socialModal = document.getElementById("socialModal");
+    document.getElementById("openSocialBtn").addEventListener("click", () => socialModal.classList.add("open"));
+    document.getElementById("closeSocialModal").addEventListener("click", () => socialModal.classList.remove("open"));
+    socialModal.addEventListener("click", (e) => {
+      if (e.target === socialModal) socialModal.classList.remove("open");
     });
 
     document.getElementById("toggleLangBtn").addEventListener("click", () => {
@@ -1804,17 +2165,21 @@
         const card = document.createElement("article");
         card.className = "product-card";
         const safeImg = (typeof product.image === "string" && !product.image.startsWith("data:") && product.image) ? product.image : "tayf.jpg";
+        const prodCurr = getProductCurrency(product.id);
+        const toggleLabel = prodCurr === "USD" ? "ر.س ⇄" : "$ ⇄";
 
         card.innerHTML = `
           <div>
-            <div class="product-img-box is-loading">
-              <button type="button" class="info-q-btn" data-detail-id="${product.id}" title="التفاصيل" aria-label="التفاصيل">؟</button>
+            <div class="product-img-box is-loading" title="اضغط لعرض التفاصيل وتكبير الصورة">
               <img alt="${product.name}" class="product-img" loading="lazy" decoding="async">
             </div>
             <div class="product-body">
               <span class="product-cat">${getCatLabel(product.category)}</span>
               <h3 class="product-title">${product.name}</h3>
-              <div class="product-price">${formatPrice(product.price)}</div>
+              <div class="price-currency-row">
+                <div class="product-price" data-price-el="${product.id}">${formatPrice(product.price, prodCurr)}</div>
+                <button type="button" class="currency-toggle-btn" data-curr-toggle="${product.id}" title="تبديل العملة بين الدولار والريال السعودي">${toggleLabel}</button>
+              </div>
             </div>
           </div>
           <div class="product-actions">
@@ -1827,9 +2192,19 @@
         attachImageLoadingIndicator(imgBox, imgEl);
         imgEl.src = safeImg;
 
-        card.querySelector(`[data-detail-id="${product.id}"]`).addEventListener("click", (e) => {
-          e.stopPropagation();
+        imgBox.addEventListener("click", () => {
           openProductDetailsModal(product);
+        });
+
+        const currBtn = card.querySelector(`[data-curr-toggle="${product.id}"]`);
+        const priceEl = card.querySelector(`[data-price-el="${product.id}"]`);
+        currBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const current = getProductCurrency(product.id);
+          const next = current === "USD" ? "SAR" : "USD";
+          productCurrencyMap[product.id] = next;
+          priceEl.textContent = formatPrice(product.price, next);
+          currBtn.textContent = next === "USD" ? "ر.س ⇄" : "$ ⇄";
         });
 
         card.querySelector(`[data-order-id="${product.id}"]`).addEventListener("click", () => {
@@ -1849,6 +2224,41 @@
       if (e.target === orderModal) orderModal.classList.remove("open");
     });
 
+    // Lightbox التكبير التفاعلي لصورة المنتج
+    const imageZoomLightbox = document.getElementById("imageZoomLightbox");
+    const zoomLightboxImg = document.getElementById("zoomLightboxImg");
+    const lightboxStage = document.getElementById("lightboxStage");
+    let currentZoomScale = 1;
+
+    function applyZoomScale(scale) {
+      currentZoomScale = Math.min(3.5, Math.max(1, scale));
+      if (currentZoomScale > 1) {
+        zoomLightboxImg.classList.add("zoomed");
+        zoomLightboxImg.style.transform = `scale(${currentZoomScale})`;
+      } else {
+        zoomLightboxImg.classList.remove("zoomed");
+        zoomLightboxImg.style.transform = "scale(1)";
+      }
+    }
+
+    function openImageZoomLightbox(imgSrc, altText = "") {
+      zoomLightboxImg.src = imgSrc || "tayf.jpg";
+      zoomLightboxImg.alt = altText;
+      applyZoomScale(1);
+      imageZoomLightbox.classList.add("open");
+    }
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => applyZoomScale(currentZoomScale + 0.5));
+    document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoomScale(currentZoomScale - 0.5));
+    document.getElementById("zoomResetBtn").addEventListener("click", () => applyZoomScale(1));
+    document.getElementById("closeZoomLightbox").addEventListener("click", () => imageZoomLightbox.classList.remove("open"));
+    zoomLightboxImg.addEventListener("click", () => {
+      applyZoomScale(currentZoomScale > 1 ? 1 : 2);
+    });
+    lightboxStage.addEventListener("click", (e) => {
+      if (e.target === lightboxStage) imageZoomLightbox.classList.remove("open");
+    });
+
     function openProductDetailsModal(product) {
       modalProductTitle.textContent = product.name;
       const colors = (product.colors || []).join("، ") || "حسب المتوفر";
@@ -1857,20 +2267,32 @@
         ? product.description.trim()
         : "لا توجد تفاصيل إضافية مسجلة لهذا المنتج.";
       const safeImg = (typeof product.image === "string" && !product.image.startsWith("data:") && product.image) ? product.image : "tayf.jpg";
+      let modalCurr = getProductCurrency(product.id);
 
       modalProductBody.innerHTML = `
-        <div class="product-img-box is-loading" style="border-radius:12px; margin-bottom:12px;">
+        <div class="product-img-box is-loading zoomable-img-wrap" id="detailsZoomBox" style="border-radius:12px; margin-bottom:12px;" title="اضغط لتكبير الصورة">
           <img alt="${product.name}" class="product-img">
+          <span class="zoom-hint-badge">🔍 اضغط للتكبير</span>
+        </div>
+
+        <div class="modal-currency-bar">
+          <div>
+            <span style="font-size:0.82rem; color:var(--muted); display:block;">السعر حسب العملة:</span>
+            <strong id="detailsPriceValue" style="color:var(--gold); font-size:1.08rem;">${formatPrice(product.price, modalCurr)}</strong>
+          </div>
+          <div class="currency-pill-group">
+            <button type="button" class="curr-pill ${modalCurr === "USD" ? "active" : ""}" data-set-curr="USD">دولار ($)</button>
+            <button type="button" class="curr-pill ${modalCurr === "SAR" ? "active" : ""}" data-set-curr="SAR">ريال سعودي</button>
+          </div>
         </div>
 
         <div class="detail-box">
-          <strong style="color:var(--gold); display:block; margin-bottom:4px;">التفاصيل:</strong>
+          <strong style="color:var(--gold); display:block; margin-bottom:4px;">التفاصيل والمواصفات:</strong>
           ${detailsText}
         </div>
 
         <div style="font-size:0.86rem; color:var(--muted); margin-bottom:14px; display:flex; flex-direction:column; gap:4px;">
           <div>• القسم: <strong style="color:var(--text);">${getCatLabel(product.category)}</strong></div>
-          <div>• السعر: <strong style="color:var(--gold);">${formatPrice(product.price)}</strong></div>
           <div>• الألوان المتوفرة: <strong style="color:var(--text);">${colors}</strong></div>
           <div>• المقاسات: <strong style="color:var(--text);">${sizes}</strong></div>
         </div>
@@ -1878,10 +2300,25 @@
         <button type="button" class="btn btn-gold" style="width:100%;" id="detailsOrderNowBtn">${I18N[currentLang].orderNow}</button>
       `;
 
-      const box = modalProductBody.querySelector(".product-img-box");
+      const box = modalProductBody.querySelector("#detailsZoomBox");
       const img = modalProductBody.querySelector(".product-img");
       attachImageLoadingIndicator(box, img);
       img.src = safeImg;
+
+      box.addEventListener("click", () => {
+        openImageZoomLightbox(safeImg, product.name);
+      });
+
+      modalProductBody.querySelectorAll("[data-set-curr]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          modalCurr = btn.dataset.setCurr;
+          productCurrencyMap[product.id] = modalCurr;
+          modalProductBody.querySelectorAll("[data-set-curr]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("detailsPriceValue").textContent = formatPrice(product.price, modalCurr);
+          renderProducts();
+        });
+      });
 
       document.getElementById("detailsOrderNowBtn").addEventListener("click", () => {
         openOrderModal(product);
@@ -1897,13 +2334,21 @@
       let chosenColor = "";
       let chosenSize = sizes.length === 1 ? sizes[0] : "";
       const safeImg = (typeof product.image === "string" && !product.image.startsWith("data:") && product.image) ? product.image : "tayf.jpg";
+      let orderCurr = getProductCurrency(product.id);
 
       modalProductBody.innerHTML = `
-        <div class="product-img-box is-loading" style="border-radius:12px; margin-bottom:10px;">
+        <div class="product-img-box is-loading zoomable-img-wrap" id="orderZoomBox" style="border-radius:12px; margin-bottom:10px;" title="اضغط لتكبير الصورة">
           <img alt="${product.name}" class="product-img">
+          <span class="zoom-hint-badge">🔍 اضغط للتكبير</span>
         </div>
         <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">${product.description || ""}</p>
-        <div style="font-weight:800; color:var(--gold); font-size:1.05rem; margin-bottom:12px;">${formatPrice(product.price)}</div>
+        <div class="modal-currency-bar">
+          <div style="font-weight:800; color:var(--gold); font-size:1.05rem;" id="orderPriceDisplay">${formatPrice(product.price, orderCurr)}</div>
+          <div class="currency-pill-group">
+            <button type="button" class="curr-pill ${orderCurr === "USD" ? "active" : ""}" data-order-curr="USD">دولار ($)</button>
+            <button type="button" class="curr-pill ${orderCurr === "SAR" ? "active" : ""}" data-order-curr="SAR">ريال سعودي</button>
+          </div>
+        </div>
 
         <div class="form-group">
           <label>اختر اللون المطلوب (إجباري) *</label>
@@ -1949,10 +2394,22 @@
         <button type="button" class="btn btn-gold" style="width:100%;" id="confirmOrderBtn">تأكيد وإرسال الطلب عبر واتساب</button>
       `;
 
-      const box = modalProductBody.querySelector(".product-img-box");
+      const box = modalProductBody.querySelector("#orderZoomBox");
       const img = modalProductBody.querySelector(".product-img");
       attachImageLoadingIndicator(box, img);
       img.src = safeImg;
+      box.addEventListener("click", () => openImageZoomLightbox(safeImg, product.name));
+
+      modalProductBody.querySelectorAll("[data-order-curr]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          orderCurr = btn.dataset.orderCurr;
+          productCurrencyMap[product.id] = orderCurr;
+          modalProductBody.querySelectorAll("[data-order-curr]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("orderPriceDisplay").textContent = formatPrice(product.price, orderCurr);
+          renderProducts();
+        });
+      });
 
       const orderQrWrap = document.getElementById("orderQrWrap");
       renderQrInto(orderQrWrap, 152);
@@ -2007,7 +2464,7 @@
 `مرحباً متجر طيف، أود طلب منتج:
 • المنتج: ${product.name}
 • القسم: ${product.category}
-• السعر: ${formatPrice(product.price)}
+• السعر: ${formatPrice(product.price, "USD")} (ما يعادل ${formatPrice(product.price, "SAR")})
 • اللون: ${chosenColor}${chosenSize ? `\n• المقاس: ${chosenSize}` : ""}
 • الاسم: ${name}
 • التواصل والعنوان: ${info}
@@ -2263,7 +2720,10 @@
     const editModeBanner = document.getElementById("editModeBanner");
     const editingProductName = document.getElementById("editingProductName");
 
-    document.getElementById("openAdminBtn").addEventListener("click", () => adminModal.classList.add("open"));
+    document.getElementById("openAdminBtn").addEventListener("click", () => {
+      settingsModal.classList.remove("open");
+      adminModal.classList.add("open");
+    });
     document.getElementById("closeAdminModal").addEventListener("click", () => adminModal.classList.remove("open"));
     adminModal.addEventListener("click", (e) => {
       if (e.target === adminModal) adminModal.classList.remove("open");
