@@ -959,12 +959,31 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       background: var(--bg);
       border: 1px solid var(--border);
       padding: 10px;
       border-radius: 10px;
       margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .admin-item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .edit-banner {
+      background: rgba(212, 163, 56, 0.14);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       font-size: 0.84rem;
     }
 
@@ -1222,6 +1241,13 @@
           <button class="btn btn-danger" id="adminLogoutBtn">تسجيل الخروج</button>
         </div>
 
+        <div id="editModeBanner" class="edit-banner" style="display: none;">
+          <div>
+            <strong>وضع تعديل منتج:</strong> <span id="editingProductName"></span>
+          </div>
+          <button type="button" class="btn btn-outline" id="cancelEditBtn" style="padding: 4px 9px; font-size: 0.76rem;">إلغاء التعديل</button>
+        </div>
+
         <form id="addProductForm">
           <div class="form-group">
             <label>اسم المنتج *</label>
@@ -1271,7 +1297,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDQxu_0ROqNPtnQ23dXKewXqB5Cc11khbI",
@@ -1502,6 +1528,7 @@
     let allProducts = readCachedProducts();
     let selectedCategory = "الكل";
     let searchQuery = "";
+    let editingProductId = null;
 
     function formatPrice(val) {
       const num = Number(val) || 0;
@@ -1722,6 +1749,7 @@
         categoriesBar.appendChild(btn);
       });
 
+      const currentVal = pCategorySelect.value;
       pCategorySelect.innerHTML = "";
       CATEGORIES.filter(c => c !== "الكل").forEach(cat => {
         const opt = document.createElement("option");
@@ -1729,6 +1757,7 @@
         opt.textContent = cat;
         pCategorySelect.appendChild(opt);
       });
+      if (currentVal) pCategorySelect.value = currentVal;
     }
 
     document.getElementById("searchInput").addEventListener("input", (e) => {
@@ -2229,6 +2258,10 @@
     const adminLoginView = document.getElementById("adminLoginView");
     const adminDashboardView = document.getElementById("adminDashboardView");
     const adminAuthError = document.getElementById("adminAuthError");
+    const addProductForm = document.getElementById("addProductForm");
+    const publishProductBtn = document.getElementById("publishProductBtn");
+    const editModeBanner = document.getElementById("editModeBanner");
+    const editingProductName = document.getElementById("editingProductName");
 
     document.getElementById("openAdminBtn").addEventListener("click", () => adminModal.classList.add("open"));
     document.getElementById("closeAdminModal").addEventListener("click", () => adminModal.classList.remove("open"));
@@ -2236,12 +2269,40 @@
       if (e.target === adminModal) adminModal.classList.remove("open");
     });
 
+    function resetProductFormState() {
+      editingProductId = null;
+      addProductForm.reset();
+      editModeBanner.style.display = "none";
+      editingProductName.textContent = "";
+      publishProductBtn.textContent = "+ نشر المنتج في المتجر";
+    }
+
+    function startEditingProduct(product) {
+      editingProductId = product.id;
+      document.getElementById("pName").value = product.name || "";
+      document.getElementById("pCategory").value = product.category || CATEGORIES[1];
+      document.getElementById("pPrice").value = Number(product.price) || "";
+      document.getElementById("pImageUrl").value = (typeof product.image === "string" && !product.image.startsWith("data:")) ? (product.image || "") : "";
+      document.getElementById("pImageFile").value = "";
+      document.getElementById("pColors").value = Array.isArray(product.colors) ? product.colors.join("، ") : "";
+      document.getElementById("pSizes").value = Array.isArray(product.sizes) ? product.sizes.join("، ") : "";
+      document.getElementById("pDesc").value = product.description || "";
+
+      editingProductName.textContent = product.name || "";
+      editModeBanner.style.display = "flex";
+      publishProductBtn.textContent = "💾 حفظ تعديلات المنتج";
+      addProductForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", resetProductFormState);
+
     onAuthStateChanged(auth, (user) => {
       if (user) {
         adminLoginView.style.display = "none";
         adminDashboardView.style.display = "block";
         renderAdminProductsList();
       } else {
+        resetProductFormState();
         adminLoginView.style.display = "block";
         adminDashboardView.style.display = "none";
       }
@@ -2259,12 +2320,11 @@
     });
 
     document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+      resetProductFormState();
       await signOut(auth);
     });
 
-    const publishProductBtn = document.getElementById("publishProductBtn");
-
-    document.getElementById("addProductForm").addEventListener("submit", async (e) => {
+    addProductForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = document.getElementById("pName").value.trim();
       const category = document.getElementById("pCategory").value;
@@ -2275,39 +2335,58 @@
       const sizes = document.getElementById("pSizes").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
       const description = document.getElementById("pDesc").value.trim();
 
+      const currentEditing = editingProductId ? allProducts.find(item => item.id === editingProductId) : null;
+
       publishProductBtn.disabled = true;
       const originalBtnText = publishProductBtn.textContent;
-      publishProductBtn.textContent = fileInput ? "جاري ضغط ورفع الصورة..." : "جاري نشر المنتج...";
+      publishProductBtn.textContent = fileInput
+        ? "جاري ضغط ورفع الصورة..."
+        : (editingProductId ? "جاري حفظ التعديل..." : "جاري نشر المنتج...");
 
       try {
-        let image = urlInput || "tayf.jpg";
+        let image = urlInput || (currentEditing?.image && !currentEditing.image.startsWith("data:") ? currentEditing.image : "tayf.jpg");
         if (fileInput) {
           image = await uploadProductImageToImgBB(fileInput);
         }
 
-        await addDoc(collection(db, "products"), {
+        const payload = {
           name,
           category,
           price,
           image,
           colors,
           sizes,
-          description,
-          createdAt: Date.now()
-        });
-        e.target.reset();
-        alert("تم رفع الصورة ونشر المنتج بنجاح.");
+          description
+        };
+
+        if (editingProductId) {
+          await updateDoc(doc(db, "products", editingProductId), payload);
+          resetProductFormState();
+          alert("تم تحديث بيانات وصورة المنتج بنجاح.");
+        } else {
+          await addDoc(collection(db, "products"), {
+            ...payload,
+            createdAt: Date.now()
+          });
+          resetProductFormState();
+          alert("تم رفع الصورة ونشر المنتج بنجاح.");
+        }
       } catch (err) {
         console.error(err);
         alert("تعذر رفع الصورة أو حفظ المنتج:\n" + explainFirebaseError(err));
       } finally {
         publishProductBtn.disabled = false;
-        publishProductBtn.textContent = originalBtnText;
+        if (!editingProductId) {
+          publishProductBtn.textContent = originalBtnText;
+        }
       }
     });
 
     async function deleteProductRecord(product) {
       await deleteDoc(doc(db, "products", product.id));
+      if (editingProductId === product.id) {
+        resetProductFormState();
+      }
     }
 
     function renderAdminProductsList() {
@@ -2326,7 +2405,18 @@
             <div style="font-size:0.78rem; color:var(--muted);">${p.category} — ${formatPrice(p.price)}</div>
           </div>
         `;
+
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "admin-item-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn btn-outline";
+        editBtn.textContent = "تعديل";
+        editBtn.addEventListener("click", () => startEditingProduct(p));
+
         const delBtn = document.createElement("button");
+        delBtn.type = "button";
         delBtn.className = "btn btn-danger";
         delBtn.textContent = "حذف";
         delBtn.addEventListener("click", async () => {
@@ -2339,7 +2429,10 @@
             delBtn.disabled = false;
           }
         });
-        item.appendChild(delBtn);
+
+        actionsWrap.appendChild(editBtn);
+        actionsWrap.appendChild(delBtn);
+        item.appendChild(actionsWrap);
         listEl.appendChild(item);
       });
     }
