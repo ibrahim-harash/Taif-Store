@@ -514,11 +514,46 @@
       background: #f7f3eb;
     }
 
+    .product-img-box.is-loading::after {
+      content: "جاري تحميل الصور...";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      background: linear-gradient(90deg, rgba(36, 30, 22, 0.85) 25%, rgba(212, 163, 56, 0.16) 50%, rgba(36, 30, 22, 0.85) 75%);
+      background-size: 200% 100%;
+      animation: tayfShimmer 1.25s infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    [data-theme="light"] .product-img-box.is-loading::after {
+      color: #6d4c05;
+      background: linear-gradient(90deg, #f4ead7 25%, #e8d8b7 50%, #f4ead7 75%);
+      background-size: 200% 100%;
+    }
+
+    @keyframes tayfShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
     .product-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
+      transition: opacity 0.25s ease;
+    }
+
+    .product-img-box.is-loading .product-img {
+      opacity: 0.15;
     }
 
     .info-q-btn {
@@ -1237,7 +1272,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
     import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDQxu_0ROqNPtnQ23dXKewXqB5Cc11khbI",
@@ -1365,24 +1400,47 @@
 
     let currentLang = localStorage.getItem("tayf_lang") || "ar";
 
-    const PRODUCTS_CACHE_KEY = "tayf_products_fast_cache_v1";
+    // كاش خفيف: يحفظ النصوص وروابط الصور فقط بدون أي بيانات Base64 ثقيلة ليتحمل مئات المنتجات
+    const PRODUCTS_CACHE_KEY = "tayf_products_light_v2";
+    function sanitizeProductForCache(p) {
+      const rawImg = typeof p.image === "string" && !p.image.startsWith("data:") ? p.image : "tayf.jpg";
+      return {
+        id: p.id,
+        name: p.name || "",
+        category: p.category || "",
+        price: Number(p.price) || 0,
+        image: rawImg,
+        colors: Array.isArray(p.colors) ? p.colors : [],
+        sizes: Array.isArray(p.sizes) ? p.sizes : [],
+        description: p.description || "",
+        createdAt: p.createdAt || 0
+      };
+    }
+
     function readCachedProducts() {
       try {
         const raw = localStorage.getItem(PRODUCTS_CACHE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        return Array.isArray(parsed) ? parsed.map(sanitizeProductForCache) : [];
       } catch (_) {
         return [];
       }
     }
+
     function writeCachedProducts(items) {
       try {
-        localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(Array.isArray(items) ? items : []));
+        const slim = Array.isArray(items) ? items.map(sanitizeProductForCache) : [];
+        localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(slim));
       } catch (_) {}
     }
 
-    function compressProductImageToBlob(file, maxSide = 720, quality = 0.72) {
+    // ضغط أخف وأسرع لتقليل حجم الصور وتخفيف الضغط على المتصفح مع مئات الصور
+    function compressProductImageToBlob(file, maxSide = 560, quality = 0.65) {
       return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith("image/")) {
+          reject(new Error("الملف المختار ليس صورة صالحة."));
+          return;
+        }
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
@@ -1395,15 +1453,15 @@
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(
-              (blob) => (blob ? resolve(blob) : reject(new Error("Canvas toBlob failed"))),
+              (blob) => (blob ? resolve(blob) : reject(new Error("تعذر ضغط الصورة داخل المتصفح."))),
               "image/jpeg",
               quality
             );
           };
-          img.onerror = reject;
+          img.onerror = () => reject(new Error("تعذر قراءة أبعاد الصورة."));
           img.src = ev.target.result;
         };
-        reader.onerror = reject;
+        reader.onerror = () => reject(new Error("تعذر قراءة ملف الصورة من الجهاز."));
         reader.readAsDataURL(file);
       });
     }
@@ -1415,6 +1473,20 @@
       const storageRef = ref(storage, filePath);
       await uploadBytes(storageRef, compressedBlob, { contentType: "image/jpeg" });
       return await getDownloadURL(storageRef);
+    }
+
+    function explainFirebaseError(err) {
+      const code = err?.code || "";
+      if (code.includes("permission-denied") || code.includes("unauthorized")) {
+        return "مرفوض بسبب قواعد الصلاحيات (Rules) في Firestore أو Storage. تأكد من تسجيل دخول الأدمن ومن صلاحيات القواعد.";
+      }
+      if (code.includes("bucket-not-found") || code.includes("project-not-found")) {
+        return "إعدادات Storage أو اسم الـ Bucket غير مفعّل أو غير صحيح في Firebase.";
+      }
+      if (code.includes("network-request-failed") || code.includes("unavailable")) {
+        return "مشكلة في الاتصال بالإنترنت أو تعذر الوصول لخوادم Firebase مؤقتاً.";
+      }
+      return err?.message || "حدث خطأ غير متوقع أثناء الرفع أو الحفظ.";
     }
 
     let allProducts = readCachedProducts();
@@ -1656,6 +1728,25 @@
 
     const productsGrid = document.getElementById("productsGrid");
 
+    function attachImageLoadingIndicator(boxEl, imgEl) {
+      if (!boxEl || !imgEl) return;
+      const finish = () => boxEl.classList.remove("is-loading");
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        finish();
+        return;
+      }
+      boxEl.classList.add("is-loading");
+      imgEl.addEventListener("load", finish, { once: true });
+      imgEl.addEventListener("error", () => {
+        if (imgEl.dataset.fallbackApplied !== "1") {
+          imgEl.dataset.fallbackApplied = "1";
+          imgEl.src = "tayf.jpg";
+        } else {
+          finish();
+        }
+      });
+    }
+
     function renderProducts() {
       const filtered = allProducts.filter(p => {
         const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
@@ -1673,12 +1764,13 @@
       filtered.forEach(product => {
         const card = document.createElement("article");
         card.className = "product-card";
+        const safeImg = (typeof product.image === "string" && !product.image.startsWith("data:") && product.image) ? product.image : "tayf.jpg";
 
         card.innerHTML = `
           <div>
-            <div class="product-img-box">
+            <div class="product-img-box is-loading">
               <button type="button" class="info-q-btn" data-detail-id="${product.id}" title="التفاصيل" aria-label="التفاصيل">؟</button>
-              <img src="${product.image}" alt="${product.name}" class="product-img" loading="lazy" decoding="async" onerror="this.src='tayf.jpg'">
+              <img alt="${product.name}" class="product-img" loading="lazy" decoding="async">
             </div>
             <div class="product-body">
               <span class="product-cat">${getCatLabel(product.category)}</span>
@@ -1690,6 +1782,11 @@
             <button type="button" class="btn btn-gold" data-order-id="${product.id}">${I18N[currentLang].orderNow}</button>
           </div>
         `;
+
+        const imgBox = card.querySelector(".product-img-box");
+        const imgEl = card.querySelector(".product-img");
+        attachImageLoadingIndicator(imgBox, imgEl);
+        imgEl.src = safeImg;
 
         card.querySelector(`[data-detail-id="${product.id}"]`).addEventListener("click", (e) => {
           e.stopPropagation();
@@ -1720,10 +1817,11 @@
       const detailsText = product.description && product.description.trim()
         ? product.description.trim()
         : "لا توجد تفاصيل إضافية مسجلة لهذا المنتج.";
+      const safeImg = (typeof product.image === "string" && !product.image.startsWith("data:") && product.image) ? product.image : "tayf.jpg";
 
       modalProductBody.innerHTML = `
-        <div class="product-img-box" style="border-radius:12px; margin-bottom:12px;">
-          <img src="${product.image}" alt="${product.name}" class="product-img" onerror="this.src='tayf.jpg'">
+        <div class="product-img-box is-loading" style="border-radius:12px; margin-bottom:12px;">
+          <img alt="${product.name}" class="product-img">
         </div>
 
         <div class="detail-box">
@@ -1741,6 +1839,11 @@
         <button type="button" class="btn btn-gold" style="width:100%;" id="detailsOrderNowBtn">${I18N[currentLang].orderNow}</button>
       `;
 
+      const box = modalProductBody.querySelector(".product-img-box");
+      const img = modalProductBody.querySelector(".product-img");
+      attachImageLoadingIndicator(box, img);
+      img.src = safeImg;
+
       document.getElementById("detailsOrderNowBtn").addEventListener("click", () => {
         openOrderModal(product);
       });
@@ -1754,10 +1857,11 @@
       const sizes = product.sizes || [];
       let chosenColor = "";
       let chosenSize = sizes.length === 1 ? sizes[0] : "";
+      const safeImg = (typeof product.image === "string" && !product.image.startsWith("data:") && product.image) ? product.image : "tayf.jpg";
 
       modalProductBody.innerHTML = `
-        <div class="product-img-box" style="border-radius:12px; margin-bottom:10px;">
-          <img src="${product.image}" alt="${product.name}" class="product-img" onerror="this.src='tayf.jpg'">
+        <div class="product-img-box is-loading" style="border-radius:12px; margin-bottom:10px;">
+          <img alt="${product.name}" class="product-img">
         </div>
         <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">${product.description || ""}</p>
         <div style="font-weight:800; color:var(--gold); font-size:1.05rem; margin-bottom:12px;">${formatPrice(product.price)}</div>
@@ -1805,6 +1909,11 @@
         <p id="orderError" style="color:var(--danger); font-size:0.84rem; margin-bottom:8px;"></p>
         <button type="button" class="btn btn-gold" style="width:100%;" id="confirmOrderBtn">تأكيد وإرسال الطلب عبر واتساب</button>
       `;
+
+      const box = modalProductBody.querySelector(".product-img-box");
+      const img = modalProductBody.querySelector(".product-img");
+      attachImageLoadingIndicator(box, img);
+      img.src = safeImg;
 
       const orderQrWrap = document.getElementById("orderQrWrap");
       renderQrInto(orderQrWrap, 152);
@@ -2158,7 +2267,7 @@
 
       publishProductBtn.disabled = true;
       const originalBtnText = publishProductBtn.textContent;
-      publishProductBtn.textContent = fileInput ? "جاري رفع الصورة ونشر المنتج..." : "جاري نشر المنتج...";
+      publishProductBtn.textContent = fileInput ? "جاري ضغط ورفع الصورة..." : "جاري نشر المنتج...";
 
       try {
         let image = urlInput || "tayf.jpg";
@@ -2180,12 +2289,21 @@
         alert("تم رفع الصورة ونشر المنتج بنجاح.");
       } catch (err) {
         console.error(err);
-        alert("تعذر رفع الصورة أو حفظ المنتج. تحقق من تفعيل Storage وقواعد Firestore/Storage.");
+        alert("تعذر رفع الصورة أو حفظ المنتج:\n" + explainFirebaseError(err));
       } finally {
         publishProductBtn.disabled = false;
         publishProductBtn.textContent = originalBtnText;
       }
     });
+
+    async function deleteProductAndStorageImage(product) {
+      await deleteDoc(doc(db, "products", product.id));
+      if (typeof product.image === "string" && product.image.includes("firebasestorage")) {
+        try {
+          await deleteObject(ref(storage, product.image));
+        } catch (_) {}
+      }
+    }
 
     function renderAdminProductsList() {
       const listEl = document.getElementById("adminProductsList");
@@ -2207,10 +2325,13 @@
         delBtn.className = "btn btn-danger";
         delBtn.textContent = "حذف";
         delBtn.addEventListener("click", async () => {
+          delBtn.disabled = true;
           try {
-            await deleteDoc(doc(db, "products", p.id));
+            await deleteProductAndStorageImage(p);
           } catch (err) {
-            alert("تعذر حذف المنتج.");
+            console.error(err);
+            alert("تعذر حذف المنتج:\n" + explainFirebaseError(err));
+            delBtn.disabled = false;
           }
         });
         item.appendChild(delBtn);
